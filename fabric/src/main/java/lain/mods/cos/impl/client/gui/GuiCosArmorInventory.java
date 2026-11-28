@@ -18,6 +18,8 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -55,7 +57,7 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
     private boolean widthTooNarrow;
 
     public GuiCosArmorInventory(ContainerCosArmor container, Inventory invPlayer, Component displayName) {
-        super(container, invPlayer, Component.translatable("container.crafting"));
+        super(container, invPlayer, new TranslatableComponent("container.crafting"));
         titleLabelX = 97;
 
         smoothTransition();
@@ -147,7 +149,7 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
         InventoryCosArmor inventoryCosArmor = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUUID());
         for (int i = 0; i < 4; i++) {
             int j = 3 - i;
-            addRenderableWidget(new GuiCosArmorToggleButton(leftPos + 97 + 18 * i, topPos + 61, 5, 5, Component.empty(), inventoryCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
+            addRenderableWidget(new GuiCosArmorToggleButton(leftPos + 97 + 18 * i, topPos + 61, 5, 5, TextComponent.EMPTY, inventoryCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
                 InventoryCosArmor inv = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUUID());
                 inv.setSkinArmor(j, !inv.isSkinArmor(j));
                 ((GuiCosArmorToggleButton) button).state = inv.isSkinArmor(j) ? 1 : 0;

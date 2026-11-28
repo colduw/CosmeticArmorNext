@@ -10,10 +10,11 @@ import lain.mods.cos.impl.network.packet.*;
 import lain.mods.cos.init.ModConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraftforge.client.ClientRegistry;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -33,11 +34,11 @@ import java.net.URI;
 
 @Mod(ModConstants.MODID)
 public class ForgeCosmeticArmorReworked {
-    private static final DeferredRegister<MenuType<?>> MENU = DeferredRegister.create(ForgeRegistries.Keys.MENU_TYPES, ModConstants.MODID);
+    private static final DeferredRegister<MenuType<?>> MENU = DeferredRegister.create(ForgeRegistries.CONTAINERS, ModConstants.MODID);
     public static final RegistryObject<MenuType<ContainerCosArmor>> typeContainerCosArmor = MENU.register("inventorycosarmor", () -> IForgeMenuType.create(ModObjects.invMan::createContainerClient));
 
     public static final String SLOT_PLACEBACK = "cosarmor_slot_index";
-    protected void checkClientUpdate(ClientPlayerNetworkEvent.LoggingIn event) {
+    protected void checkClientUpdate(ClientPlayerNetworkEvent.LoggedInEvent event) {
         if (ModConfigs.CosArmorDisableUpdateChecks.get()) {
             return;
         }
@@ -55,28 +56,28 @@ public class ForgeCosmeticArmorReworked {
 
         switch (result.status()) {
             case AHEAD -> event.getPlayer().displayClientMessage(
-                    Component.translatable("cos.init.update.ahead",
-                            Component.literal(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                    new TranslatableComponent("cos.init.update.ahead",
+                            new TextComponent(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                     ), false
             );
             case UP_TO_DATE -> event.getPlayer().displayClientMessage(
-                    Component.translatable("cos.init.update.latest",
-                            Component.literal(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                    new TranslatableComponent("cos.init.update.latest",
+                            new TextComponent(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                     ), false
             );
             case BETA_OUTDATED, OUTDATED -> event.getPlayer().displayClientMessage(
-                    Component.translatable("cos.init.update.behind",
-                                    Component.literal(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                    Component.literal(result.target().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                    Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                    new TranslatableComponent("cos.init.update.behind",
+                            new TextComponent(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                            new TextComponent(result.target().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                            new TextComponent("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                                             .withStyle(c->c.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next").toString())))
                             )
                             .withStyle(ChatFormatting.GOLD), false
             );
             case FAILED -> event.getPlayer().displayClientMessage(
-                    Component.translatable("cos.init.update.error",
-                            Component.literal("check latest.log"), // does NOT store the ex message, only in logs.
-                            Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                    new TranslatableComponent("cos.init.update.error",
+                            new TextComponent("check latest.log"), // does NOT store the ex message, only in logs.
+                            new TextComponent("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                                     .withStyle(c->c.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next").toString())))
                     ).withStyle(ChatFormatting.RED), false
             );
@@ -90,7 +91,6 @@ public class ForgeCosmeticArmorReworked {
         busGroup.addListener(this::setupClient);
         if (FMLEnvironment.dist.isClient()) {
             MinecraftForge.EVENT_BUS.addListener(this::checkClientUpdate);
-            busGroup.addListener(this::setupKeyMappings);
         }
         
         ModConfigs.registerConfigs();
@@ -103,13 +103,10 @@ public class ForgeCosmeticArmorReworked {
 
     private void setupClient(FMLClientSetupEvent event) {
         ModObjects.invMan.registerEventsClient();
-        GuiHandler.INSTANCE.registerEvents();
+        event.enqueueWork(GuiHandler.INSTANCE::registerEvents);
+        KeyHandler.INSTANCE.registerKeyMappings(ClientRegistry::registerKeyBinding);
         KeyHandler.INSTANCE.registerEvents();
         PlayerRenderHandler.INSTANCE.registerEvents();
-    }
-
-    private void setupKeyMappings(RegisterKeyMappingsEvent event) {
-        KeyHandler.INSTANCE.registerKeyMappings(event::register);
     }
 
     private void setupNetworkPackets() {

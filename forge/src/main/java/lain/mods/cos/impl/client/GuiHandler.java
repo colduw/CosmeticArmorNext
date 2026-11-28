@@ -11,6 +11,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -24,7 +26,7 @@ public enum GuiHandler {
     private int lastLeft;
     private boolean lastInventoryOpen;
 
-    private void handleGuiDrawPre(ScreenEvent.Render.Pre event) {
+    private void handleGuiDrawPre(ScreenEvent.DrawScreenEvent.Pre event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
             if (lastLeft != screen.getGuiLeft()) {
                 int diffLeft = screen.getGuiLeft() - lastLeft;
@@ -41,7 +43,7 @@ public enum GuiHandler {
         }
     }
 
-    private void handleGuiInitPost(ScreenEvent.Init.Post event) {
+    private void handleGuiInitPost(ScreenEvent.InitScreenEvent.Post event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
             lastLeft = screen instanceof CreativeModeInventoryScreen ? 0 : screen.getGuiLeft();
             lastInventoryOpen = true;
@@ -56,8 +58,8 @@ public enum GuiHandler {
                         screen.getGuiTop() + ModConfigs.CosArmorGuiButton_Top.get()/* 67 */,
                         10, 10,
                         event.getScreen() instanceof GuiCosArmorInventory ?
-                                Component.translatable("cos.gui.buttonnormal") :
-                                Component.translatable("cos.gui.buttoncos"),
+                                new TranslatableComponent("cos.gui.buttonnormal") :
+                                new TranslatableComponent("cos.gui.buttoncos"),
                         button -> {
                             if (screen instanceof GuiCosArmorInventory) {
                                 InventoryScreen newGui = new InventoryScreen(screen.getMinecraft().player);
@@ -77,7 +79,7 @@ public enum GuiHandler {
                         screen.getGuiLeft() + ModConfigs.CosArmorToggleButton_Left.get()/* 59 */,
                         screen.getGuiTop() + ModConfigs.CosArmorToggleButton_Top.get()/* 72 */,
                         5, 5,
-                        Component.empty(),
+                        TextComponent.EMPTY,
                         PlayerRenderHandler.Disabled ? 1 : 0,
                         button -> {
                             PlayerRenderHandler.Disabled = !PlayerRenderHandler.Disabled;
@@ -90,7 +92,7 @@ public enum GuiHandler {
                         /*screen.leftPos + */ModConfigs.CosArmorCreativeGuiButton_Left.get()/* 95 */,
                         screen.getGuiTop() + ModConfigs.CosArmorCreativeGuiButton_Top.get()/* 38 */,
                         10, 10,
-                        Component.translatable("cos.gui.buttoncos"),
+                        new TranslatableComponent("cos.gui.buttoncos"),
                         button -> ModObjects.network.sendToServer(new PacketOpenCosArmorInventory()),
                         (button, isInventoryOpen) -> button.visible = isInventoryOpen));
             }

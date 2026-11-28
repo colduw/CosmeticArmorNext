@@ -51,13 +51,6 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
             final EquipmentSlot equipmentslottype = SLOT_IDS[k];
             addSlot(new Slot(invPlayer, 39 - k, 8, 8 + k * 18) {
                 @Override
-                public void set(ItemStack stack) {
-                    ItemStack copy = getItem();
-                    super.set(stack);
-                    player.onEquipItem(equipmentslottype, copy, stack);
-                }
-
-                @Override
                 public boolean mayPickup(Player playerIn) {
                     ItemStack itemstack = getItem();
                     return (itemstack.isEmpty() || playerIn.isCreative() || !EnchantmentHelper.hasBindingCurse(itemstack)) && super.mayPickup(playerIn);
@@ -96,13 +89,6 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
         // OffHand
         addSlot(new Slot(invPlayer, 40, 77, 62) {
-            @Override
-            public void set(ItemStack stack) {
-                ItemStack copy = getItem();
-                super.set(stack);
-                player.onEquipItem(EquipmentSlot.OFFHAND, copy, stack);
-            }
-
             @Override
             @Nullable
             @OnlyIn(Dist.CLIENT)

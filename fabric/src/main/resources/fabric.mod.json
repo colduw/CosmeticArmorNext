@@ -27,7 +27,7 @@
     "fabricloader": "*",
     "minecraft": ">=${minecraft_version}",
     "java": ">=17",
-    "fabric-api": "*",
+    "fabric": "*",
     "forgeconfigapiport": "*"
   },
   "accessWidener": "${mod_id}.accesswidener"

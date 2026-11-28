@@ -57,7 +57,7 @@ public enum PlayerRenderHandler {
         restoreItems(cache.getUnchecked(player));
     }
 
-    private void handleLoggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
+    private void handleLoggedOut(ClientPlayerNetworkEvent.LoggedOutEvent event) {
         Disabled = false;
     }
 

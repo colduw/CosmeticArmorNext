@@ -3,7 +3,8 @@
   "package": "lain.mods.cos.init.fabric.mixins",
   "compatibilityLevel": "JAVA_16",
   "mixins": [
-    "MixinMinecraftServer"
+    "MixinMinecraftServer",
+    "MixinServerPlayer"
   ],
   "client": [
     "MixinPlayerRenderer"

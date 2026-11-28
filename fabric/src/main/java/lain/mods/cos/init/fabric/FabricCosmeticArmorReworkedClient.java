@@ -17,7 +17,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 
 import java.net.URI;
 
@@ -33,41 +34,41 @@ public class FabricCosmeticArmorReworkedClient implements ClientModInitializer {
             ModObjects.logger.info("Cosmetic Armor Next version {}. (from version JSON): latest: {}, recommended: {}", updateResult.currentVersion(), updateResult.latestVersion(), updateResult.recommendedVersion());
             switch (updateResult.verStates()) {
                 case AHEAD -> client.player.displayClientMessage(
-                        Component.translatable("cos.init.update.ahead",
-                                Component.literal(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                        new TranslatableComponent("cos.init.update.ahead",
+                                new TextComponent(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                         ), false
                 );
                 case LATEST -> client.player.displayClientMessage(
-                        Component.translatable("cos.init.update.latest",
-                                Component.literal(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                        new TranslatableComponent("cos.init.update.latest",
+                                new TextComponent(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                         ), false
                 );
                 case RECOMMENDED -> client.player.displayClientMessage(
-                        Component.translatable("cos.init.update.recommended",
-                                Component.literal(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                        new TranslatableComponent("cos.init.update.recommended",
+                                new TextComponent(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                         ), false
                 );
                 case BEHIND_LATEST_AHEAD_RECOMMENDED -> client.player.displayClientMessage(
-                        Component.translatable("cos.init.update.behindlatestaheadrecommended",
-                                Component.literal(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                Component.literal(updateResult.recommendedVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                        new TranslatableComponent("cos.init.update.behindlatestaheadrecommended",
+                                new TextComponent(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                                new TextComponent(updateResult.recommendedVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                                new TextComponent("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                                         .withStyle(c->c.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next").toString())))
                         ).withStyle(ChatFormatting.GOLD), false
                 );
                 case BEHIND -> client.player.displayClientMessage(
-                        Component.translatable("cos.init.update.behind",
-                                Component.literal(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                Component.literal(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                        new TranslatableComponent("cos.init.update.behind",
+                                new TextComponent(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                                new TextComponent(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                                new TextComponent("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                                         .withStyle(c->c.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next").toString())))
                         )
                         .withStyle(ChatFormatting.GOLD), false
                 );
                 case ERROR -> client.player.displayClientMessage(
-                        Component.translatable("cos.init.update.error",
-                                Component.literal(updateResult.currentVersion()), // stores the ex message
-                                Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                        new TranslatableComponent("cos.init.update.error",
+                                new TextComponent(updateResult.currentVersion()), // stores the ex message
+                                new TextComponent("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
                                         .withStyle(c->c.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next").toString())))
                         ).withStyle(ChatFormatting.RED), false
                 );

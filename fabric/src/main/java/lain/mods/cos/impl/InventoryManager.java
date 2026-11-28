@@ -11,23 +11,18 @@ import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.ModPayloads;
 import lain.mods.cos.impl.network.payload.PayloadSyncCosArmor;
 import lain.mods.cos.impl.network.payload.PayloadSyncHiddenFlags;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.damagesource.DamageSource;
@@ -150,7 +145,7 @@ public class InventoryManager {
         return new File(server.getWorldPath(LevelResource.PLAYER_DATA_DIR).toFile(), uuid + ".cosarmor");
     }
 
-    private void handlePlayerDrops(LivingEntity event, DamageSource source) {
+    public void handlePlayerDrops(LivingEntity event, DamageSource source) {
         if (event instanceof Player) {
             if (event.isEffectiveAi() && !event.level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !ModConfigs.CosArmorKeepThroughDeath.get()) {
                 InventoryCosArmor inv = getCosArmorInventory(event.getUUID());
@@ -200,7 +195,7 @@ public class InventoryManager {
         }
     }
 
-    private void handleRegisterCommands(CommandDispatcher<CommandSourceStack> event, CommandBuildContext commandBuildContext, Commands.CommandSelection commandSelection) {
+    private void handleRegisterCommands(CommandDispatcher<CommandSourceStack> event, boolean dedicated) {
         event.register(Commands.literal("clearcosarmor").requires(s -> s.hasPermission(2)).executes(s -> {
             int count = 0;
             ServerPlayer player = s.getSource().getPlayerOrException();
@@ -209,7 +204,7 @@ public class InventoryManager {
                 count += inv.extractItem(i, Integer.MAX_VALUE, false).getCount();
 
             final int result = count;
-            s.getSource().sendSuccess(Component.translatable("cos.command.clearcosarmor.success.single", result, player.getDisplayName()), true);
+            s.getSource().sendSuccess(new TranslatableComponent("cos.command.clearcosarmor.success.single", result, player.getDisplayName()), true);
             return result;
         }).then(Commands.argument("targets", EntityArgument.players()).executes(s -> {
             int count = 0;
@@ -222,9 +217,9 @@ public class InventoryManager {
 
             final int result = count;
             if (players.size() == 1)
-                s.getSource().sendSuccess(Component.translatable("cos.command.clearcosarmor.success.single", result, players.iterator().next().getDisplayName()), true);
+                s.getSource().sendSuccess(new TranslatableComponent("cos.command.clearcosarmor.success.single", result, players.iterator().next().getDisplayName()), true);
             else
-                s.getSource().sendSuccess(Component.translatable("cos.command.clearcosarmor.success.multiple", result, players.size()), true);
+                s.getSource().sendSuccess(new TranslatableComponent("cos.command.clearcosarmor.success.multiple", result, players.size()), true);
             return result;
         })));
 
@@ -287,7 +282,6 @@ public class InventoryManager {
     public void registerEvents() {
         ServerLifecycleEvents.SERVER_STARTING.register(this::serverStarting);
         ServerLifecycleEvents.SERVER_STOPPED.register(this::serverStopped);
-        ServerLivingEntityEvents.AFTER_DEATH.register(this::handlePlayerDrops);
         ServerPlayConnectionEvents.JOIN.register(this::handlePlayerLoggedIn);
         ServerPlayConnectionEvents.DISCONNECT.register(this::handlePlayerLoggedOut);
         CommandRegistrationCallback.EVENT.register(this::handleRegisterCommands);
