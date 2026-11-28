@@ -55,6 +55,8 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     modImplementation "curse.maven:forge-config-api-port-547434:${fabric_forge_config_version}"
+    implementation "com.electronwill.night-config:toml:3.9.0"
+    implementation "com.electronwill.night-config:core:3.9.0"
     modImplementation "maven.modrinth:yn9u3ypm:${universal_graves_version}"
 }
 

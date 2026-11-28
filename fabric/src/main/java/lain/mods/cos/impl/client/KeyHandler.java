@@ -2,9 +2,9 @@ package lain.mods.cos.impl.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import lain.mods.cos.impl.client.gui.GuiCosArmorInventory;
+import lain.mods.cos.impl.network.ModPayloads;
 import lain.mods.cos.impl.network.payload.PayloadOpenCosArmorInventory;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
@@ -17,7 +17,7 @@ public enum KeyHandler {
         if (!mc.isWindowActive())
             return;
         if (keyOpenCosArmorInventory.consumeClick() && !(mc.screen instanceof GuiCosArmorInventory))
-            ClientPlayNetworking.send(new PayloadOpenCosArmorInventory());
+            ModPayloads.sendServer(PayloadOpenCosArmorInventory.TYPE, new PayloadOpenCosArmorInventory()::write);
     }
 
     public void registerEvents() {

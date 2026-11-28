@@ -1,14 +1,16 @@
 package lain.mods.cos.impl.client.gui;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import lain.mods.cos.impl.ModConfigs;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
+import lain.mods.cos.impl.network.ModPayloads;
 import lain.mods.cos.impl.network.payload.PayloadSetSkinArmor;
 import lain.mods.cos.init.ModConstants;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
@@ -17,6 +19,7 @@ import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
@@ -59,12 +62,12 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, titleLabelX, titleLabelY, ModConfigs.CosArmorCraftingTextColor.get() | 0xFF000000, false);
+    protected void renderLabels(PoseStack graphics, int mouseX, int mouseY) {
+        font.draw(graphics, title, titleLabelX, titleLabelY, ModConfigs.CosArmorCraftingTextColor.get() | 0xFF000000);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(PoseStack graphics, int mouseX, int mouseY, float partialTicks) {
         renderBackground(graphics);
         if (recipeBook.isVisible() && widthTooNarrow) {
             renderBackground(graphics);
@@ -82,12 +85,12 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    protected void renderBg(PoseStack graphics, float partialTicks, int mouseX, int mouseY) {
         int i = leftPos;
         int j = topPos;
-        graphics.blit(INVENTORY, i, j, 0, 0, imageWidth, imageHeight, 256, 256);
+        blit(graphics, INVENTORY, i, j, 0, 0, imageWidth, imageHeight, 256, 256);
         for (int k = 0; k < 4; k++) {
-            graphics.blit(SLOT, leftPos + 97 + k * 18, topPos + 61, 0, 0, 18, 18, 18, 18);
+            blit(graphics, SLOT, leftPos + 97 + k * 18, topPos + 61, 0, 0, 18, 18, 18, 18);
         }
         if (useMousePos) {
             oldMouseX = (float) mouseX;
@@ -95,7 +98,7 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
             useMousePos = false;
         }
 
-        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, i + 51, j + 75, 30, (float) (i + 51) - oldMouseX, (float) (j + 75 - 50) - oldMouseY, minecraft.player);
+        InventoryScreen.renderEntityInInventory(i + 51, j + 75, 30, (float) (i + 51) - oldMouseX, (float) (j + 75 - 50) - oldMouseY, minecraft.player);
     }
 
     @Override
@@ -136,7 +139,7 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
             addRenderableWidget(new ImageButton(leftPos + 76, topPos + 27, 20, 18, 0, 0, 19, RECIPE_BUTTON_TEXTURE, button -> {
                 recipeBook.toggleVisibility();
                 leftPos = recipeBook.updateScreenPosition(width, imageWidth);
-                button.setPosition(leftPos + 76, topPos + 27);
+                ((ImageButton) button).setPosition(leftPos + 76, topPos + 27);
                 buttonClicked = true;
             }));
         }
@@ -148,7 +151,7 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
                 InventoryCosArmor inv = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUUID());
                 inv.setSkinArmor(j, !inv.isSkinArmor(j));
                 ((GuiCosArmorToggleButton) button).state = inv.isSkinArmor(j) ? 1 : 0;
-                ClientPlayNetworking.send(new PayloadSetSkinArmor(j, inv.isSkinArmor(j)));
+                ModPayloads.sendServer(PayloadSetSkinArmor.TYPE, new PayloadSetSkinArmor(j, inv.isSkinArmor(j))::write);
             }));
         }
     }
@@ -198,5 +201,13 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
         } else if (mc.screen instanceof CreativeModeInventoryScreen) {
             useMousePos = true;
         }
+    }
+
+    private void blit(PoseStack poseStack, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
+        RenderSystem.setShaderTexture(0, texture);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        GuiComponent.blit(poseStack, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 }

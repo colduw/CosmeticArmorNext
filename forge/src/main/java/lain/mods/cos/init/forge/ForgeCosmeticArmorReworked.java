@@ -91,7 +91,6 @@ public class ForgeCosmeticArmorReworked {
         if (FMLEnvironment.dist.isClient()) {
             MinecraftForge.EVENT_BUS.addListener(this::checkClientUpdate);
             busGroup.addListener(this::setupKeyMappings);
-            ModConfigs.registerConfigScreen();
         }
         
         ModConfigs.registerConfigs();

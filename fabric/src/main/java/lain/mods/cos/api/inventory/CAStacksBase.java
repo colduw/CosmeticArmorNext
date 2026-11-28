@@ -52,6 +52,16 @@ public class CAStacksBase {
         onContentsChanged(slot);
     }
 
+    private ItemStack copyWithCount(ItemStack itemStack, int count) {
+        if (itemStack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        ItemStack copy = itemStack.copy();
+        copy.setCount(count);
+        return copy;
+    }
+
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
         if (amount == 0)
             return ItemStack.EMPTY;
@@ -75,11 +85,11 @@ public class CAStacksBase {
             }
         } else {
             if (!simulate) {
-                this.stacks.set(slot, existing.copyWithCount(existing.getCount() - toExtract));
+                this.stacks.set(slot, copyWithCount(existing, existing.getCount() - toExtract));
                 onContentsChanged(slot);
             }
 
-            return existing.copyWithCount(toExtract);
+            return copyWithCount(existing, toExtract);
         }
     }
 
@@ -122,14 +132,14 @@ public class CAStacksBase {
 
         if (!simulate) {
             if (existing.isEmpty()) {
-                this.stacks.set(slot, reachedLimit ? stack.copyWithCount(limit) : stack);
+                this.stacks.set(slot, reachedLimit ? copyWithCount(stack, limit) : stack);
             } else {
                 existing.grow(reachedLimit ? limit : stack.getCount());
             }
             onContentsChanged(slot);
         }
 
-        return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
+        return reachedLimit ? copyWithCount(stack,stack.getCount() - limit) : ItemStack.EMPTY;
     }
 
     public CAStacksBase() {

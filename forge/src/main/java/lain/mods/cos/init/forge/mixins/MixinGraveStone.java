@@ -35,7 +35,8 @@ public class MixinGraveStone {
 
                 itemStack.removeTagKey(ForgeCosmeticArmorReworked.SLOT_PLACEBACK);
                 if (cosArmor.getStackInSlot(slot).isEmpty()) {
-                    cosArmor.setStackInSlot(slot, itemStack.copyAndClear());
+                    cosArmor.setStackInSlot(slot, itemStack.copy());
+                    itemStack.setCount(0);
                 }
             }
         }

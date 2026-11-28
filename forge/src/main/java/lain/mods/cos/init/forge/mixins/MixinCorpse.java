@@ -41,7 +41,8 @@ public class MixinCorpse {
 
                     stack.removeTagKey(ForgeCosmeticArmorReworked.SLOT_PLACEBACK);
                     if (cosArmor.getStackInSlot(slot).isEmpty()) {
-                        cosArmor.setStackInSlot(slot, stack.copyAndClear());
+                        cosArmor.setStackInSlot(slot, stack.copy());
+                        stack.setCount(0);
                     }
                 }
             }
@@ -67,7 +68,8 @@ public class MixinCorpse {
 
                     stack.removeTagKey(ForgeCosmeticArmorReworked.SLOT_PLACEBACK);
                     if (cosArmor.getStackInSlot(slot).isEmpty()) {
-                        cosArmor.setStackInSlot(slot, stack.copyAndClear());
+                        cosArmor.setStackInSlot(slot, stack.copy());
+                        stack.setCount(0);
                     }
                 }
             }

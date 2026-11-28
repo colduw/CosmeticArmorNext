@@ -30,7 +30,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
     private final Player player;
 
-    private final CraftingContainer craftingInventory = new TransientCraftingContainer(this, 2, 2);
+    private final CraftingContainer craftingInventory = new CraftingContainer(this, 2, 2);
     private final ResultContainer craftResultInventory = new ResultContainer();
 
     public ContainerCosArmor(Inventory invPlayer, InventoryCosArmor invCosArmor, Player player, int windowId) {
@@ -51,9 +51,10 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
             final EquipmentSlot equipmentslottype = SLOT_IDS[k];
             addSlot(new Slot(invPlayer, 39 - k, 8, 8 + k * 18) {
                 @Override
-                public void setByPlayer(ItemStack p_270152_) {
-                    player.onEquipItem(equipmentslottype, getItem(), p_270152_);
-                    super.setByPlayer(p_270152_);
+                public void set(ItemStack stack) {
+                    ItemStack copy = getItem();
+                    super.set(stack);
+                    player.onEquipItem(equipmentslottype, copy, stack);
                 }
 
                 @Override
@@ -96,9 +97,10 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
         // OffHand
         addSlot(new Slot(invPlayer, 40, 77, 62) {
             @Override
-            public void setByPlayer(ItemStack p_270152_) {
-                player.onEquipItem(EquipmentSlot.OFFHAND, getItem(), p_270152_);
-                super.setByPlayer(p_270152_);
+            public void set(ItemStack stack) {
+                ItemStack copy = getItem();
+                super.set(stack);
+                player.onEquipItem(EquipmentSlot.OFFHAND, copy, stack);
             }
 
             @Override
@@ -143,10 +145,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
         if (optional.isPresent()) {
             CraftingRecipe craftingrecipe = optional.get();
             if (p_150551_.setRecipeUsed(p_379963_, serverplayer, craftingrecipe)) {
-                ItemStack itemstack1 = craftingrecipe.assemble(p_150550_, p_379963_.registryAccess());
-                if (itemstack1.isItemEnabled(p_379963_.enabledFeatures())) {
-                    itemstack = itemstack1;
-                }
+                itemstack = craftingrecipe.assemble(p_150550_);
             }
         }
 
@@ -157,7 +156,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
     @Override
     public void slotsChanged(Container inventoryIn) {
-        if (player.level() instanceof ServerLevel level) {
+        if (player.level instanceof ServerLevel level) {
             slotChangedCraftingGrid(this, level, player, craftingInventory, craftResultInventory);
         }
     }
@@ -167,7 +166,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
         super.removed(playerIn);
 
         craftResultInventory.clearContent();
-        if (!playerIn.level().isClientSide) {
+        if (!playerIn.level.isClientSide) {
             clearContainer(playerIn, craftingInventory);
         }
     }
@@ -263,7 +262,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
     @Override
     public boolean recipeMatches(Recipe<? super CraftingContainer> p_40118_) {
-        return p_40118_.matches(craftingInventory, player.level());
+        return p_40118_.matches(craftingInventory, player.level);
     }
 
     @Override

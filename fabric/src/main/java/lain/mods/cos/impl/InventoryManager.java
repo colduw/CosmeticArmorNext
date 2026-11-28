@@ -8,6 +8,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import lain.mods.cos.api.event.CosArmorDeathDrops;
 import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
+import lain.mods.cos.impl.network.ModPayloads;
 import lain.mods.cos.impl.network.payload.PayloadSyncCosArmor;
 import lain.mods.cos.impl.network.payload.PayloadSyncHiddenFlags;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -151,7 +152,7 @@ public class InventoryManager {
 
     private void handlePlayerDrops(LivingEntity event, DamageSource source) {
         if (event instanceof Player) {
-            if (event.isEffectiveAi() && !((ServerLevel) event.level()).getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !ModConfigs.CosArmorKeepThroughDeath.get()) {
+            if (event.isEffectiveAi() && !event.level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !ModConfigs.CosArmorKeepThroughDeath.get()) {
                 InventoryCosArmor inv = getCosArmorInventory(event.getUUID());
                 if (CosArmorDeathDrops.EVENT_BUS.invoker().post((Player) event, inv)) {
                     return;
@@ -165,9 +166,9 @@ public class InventoryManager {
                     float fY = RANDOM.nextFloat() * 0.75F;
                     float fZ = RANDOM.nextFloat() * 0.75F + 0.125F;
                     while (!stack.isEmpty()) {
-                        ItemEntity entity = new ItemEntity(event.level(), event.getX() + (double) fX, event.getY() + (double) fY, event.getZ() + (double) fZ, stack.split(RANDOM.nextInt(21) + 10));
+                        ItemEntity entity = new ItemEntity(event.level, event.getX() + (double) fX, event.getY() + (double) fY, event.getZ() + (double) fZ, stack.split(RANDOM.nextInt(21) + 10));
                         entity.setDeltaMovement(RANDOM.nextGaussian() * (double) 0.05F, RANDOM.nextGaussian() * (double) 0.05F + (double) 0.2F, RANDOM.nextGaussian() * (double) 0.05F);
-                        event.level().addFreshEntity(entity);
+                        event.level.addFreshEntity(entity);
                     }
 
                     inv.setStackInSlot(i, ItemStack.EMPTY);
@@ -185,8 +186,8 @@ public class InventoryManager {
             UUID uuid = other.getUUID();
             InventoryCosArmor inv = getCosArmorInventory(uuid);
             for (int i = 0; i < inv.getSlots(); i++)
-                ServerPlayNetworking.send(player, new PayloadSyncCosArmor(uuid, inv, i));
-            inv.forEachHidden((modid, identifier) -> ServerPlayNetworking.send(player, new PayloadSyncHiddenFlags(uuid, inv, modid, identifier)));
+                ModPayloads.send(player, PayloadSyncCosArmor.TYPE, new PayloadSyncCosArmor(uuid, inv, i)::write);
+            inv.forEachHidden((modid, identifier) -> ModPayloads.send(player, PayloadSyncHiddenFlags.TYPE, new PayloadSyncHiddenFlags(uuid, inv, modid, identifier)::write));
         }
     }
 
@@ -208,7 +209,7 @@ public class InventoryManager {
                 count += inv.extractItem(i, Integer.MAX_VALUE, false).getCount();
 
             final int result = count;
-            s.getSource().sendSuccess(() -> Component.translatable("cos.command.clearcosarmor.success.single", result, player.getDisplayName()), true);
+            s.getSource().sendSuccess(Component.translatable("cos.command.clearcosarmor.success.single", result, player.getDisplayName()), true);
             return result;
         }).then(Commands.argument("targets", EntityArgument.players()).executes(s -> {
             int count = 0;
@@ -221,9 +222,9 @@ public class InventoryManager {
 
             final int result = count;
             if (players.size() == 1)
-                s.getSource().sendSuccess(() -> Component.translatable("cos.command.clearcosarmor.success.single", result, players.iterator().next().getDisplayName()), true);
+                s.getSource().sendSuccess(Component.translatable("cos.command.clearcosarmor.success.single", result, players.iterator().next().getDisplayName()), true);
             else
-                s.getSource().sendSuccess(() -> Component.translatable("cos.command.clearcosarmor.success.multiple", result, players.size()), true);
+                s.getSource().sendSuccess(Component.translatable("cos.command.clearcosarmor.success.multiple", result, players.size()), true);
             return result;
         })));
 
@@ -268,11 +269,11 @@ public class InventoryManager {
     }
 
     protected void onHiddenFlagsChanged(UUID uuid, InventoryCosArmor inventory, String modid, String identifier) {
-        server.getPlayerList().getPlayers().forEach(player -> ServerPlayNetworking.send(player, new PayloadSyncHiddenFlags(uuid, inventory, modid, identifier)));
+        server.getPlayerList().getPlayers().forEach(player -> ModPayloads.send(player, PayloadSyncHiddenFlags.TYPE, new PayloadSyncHiddenFlags(uuid, inventory, modid, identifier)::write));
     }
 
     protected void onInventoryChanged(UUID uuid, InventoryCosArmor inventory, int slot) {
-        server.getPlayerList().getPlayers().forEach(player -> ServerPlayNetworking.send(player, new PayloadSyncCosArmor(uuid, inventory, slot)));
+        server.getPlayerList().getPlayers().forEach(player -> ModPayloads.send(player, PayloadSyncCosArmor.TYPE, new PayloadSyncCosArmor(uuid, inventory, slot)::write));
     }
 
     protected void serverStarting(MinecraftServer server) {

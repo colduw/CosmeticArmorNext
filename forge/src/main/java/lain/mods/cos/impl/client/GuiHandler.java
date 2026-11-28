@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -31,7 +32,7 @@ public enum GuiHandler {
                 screen.children().stream().filter(IShiftingWidget.class::isInstance).map(IShiftingWidget.class::cast).forEach(b -> b.shiftLeft(diffLeft));
             }
             if (event.getScreen() instanceof CreativeModeInventoryScreen) {
-                boolean isInventoryOpen = ((CreativeModeInventoryScreen) event.getScreen()).isInventoryOpen();
+                boolean isInventoryOpen = ((CreativeModeInventoryScreen) event.getScreen()).getSelectedTab() == CreativeModeTab.TAB_INVENTORY.getId();
                 if (lastInventoryOpen != isInventoryOpen) {
                     lastInventoryOpen = isInventoryOpen;
                     screen.children().stream().filter(ICreativeInvWidget.class::isInstance).map(ICreativeInvWidget.class::cast).forEach(b -> b.onSelectedTabChanged(isInventoryOpen));

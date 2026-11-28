@@ -1,21 +1,23 @@
 package lain.mods.cos.impl.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import lain.mods.cos.impl.ModConfigs;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.client.gui.*;
+import lain.mods.cos.impl.network.ModPayloads;
 import lain.mods.cos.impl.network.payload.PayloadOpenCosArmorInventory;
 import lain.mods.cos.impl.network.payload.PayloadOpenNormalInventory;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
 
 public enum GuiHandler {
     INSTANCE;
@@ -27,7 +29,7 @@ public enum GuiHandler {
         ScreenEvents.beforeRender(event).register(this::handleGuiDrawPre);
     }
 
-    private void handleGuiDrawPre(Screen event, GuiGraphics drawContext, int mouseX, int mouseY, float tickDelta) {
+    private void handleGuiDrawPre(Screen event, PoseStack drawContext, int mouseX, int mouseY, float tickDelta) {
         if (event instanceof AbstractContainerScreen<?> screen) {
             if (lastLeft != screen.leftPos) {
                 int diffLeft = screen.leftPos - lastLeft;
@@ -35,7 +37,7 @@ public enum GuiHandler {
                 screen.children().stream().filter(IShiftingWidget.class::isInstance).map(IShiftingWidget.class::cast).forEach(b -> b.shiftLeft(diffLeft));
             }
             if (event instanceof CreativeModeInventoryScreen) {
-                boolean isInventoryOpen = ((CreativeModeInventoryScreen) event).isInventoryOpen();
+                boolean isInventoryOpen = ((CreativeModeInventoryScreen) event).getSelectedTab() == CreativeModeTab.TAB_INVENTORY.getId();
                 if (lastInventoryOpen != isInventoryOpen) {
                     lastInventoryOpen = isInventoryOpen;
                     screen.children().stream().filter(ICreativeInvWidget.class::isInstance).map(ICreativeInvWidget.class::cast).forEach(b -> b.onSelectedTabChanged(isInventoryOpen));
@@ -68,9 +70,9 @@ public enum GuiHandler {
                                 InventoryScreenAccess.setXMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseX);
                                 InventoryScreenAccess.setYMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseY);
                                 Minecraft.getInstance().setScreen(newGui);
-                                ClientPlayNetworking.send(new PayloadOpenNormalInventory());
+                                ModPayloads.sendServer(PayloadOpenNormalInventory.TYPE, new PayloadOpenNormalInventory()::write);
                             } else {
-                                ClientPlayNetworking.send(new PayloadOpenCosArmorInventory());
+                                ModPayloads.sendServer(PayloadOpenCosArmorInventory.TYPE, new PayloadOpenCosArmorInventory()::write);
                             }
                         },
                         null));
@@ -94,7 +96,7 @@ public enum GuiHandler {
                         screen.topPos + ModConfigs.CosArmorCreativeGuiButton_Top.get()/* 38 */,
                         10, 10,
                         Component.translatable("cos.gui.buttoncos"),
-                        button -> ClientPlayNetworking.send(new PayloadOpenCosArmorInventory()),
+                        button -> ModPayloads.sendServer(PayloadOpenCosArmorInventory.TYPE, new PayloadOpenCosArmorInventory()::write),
                         (button, isInventoryOpen) -> button.visible = isInventoryOpen));
             }
         }

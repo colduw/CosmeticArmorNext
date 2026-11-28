@@ -26,7 +26,8 @@ public record UniversalGravesCompat() implements GraveInventoryMask {
         for (int i = 0; i < inventoryCosArmor.getContainerSize(); i++) {
             ItemStack itemStack = inventoryCosArmor.getItem(i);
             if (GravesApi.canAddItem(serverPlayer, itemStack)) {
-                itemConsumer.addItem(itemStack.copyAndClear(), i);
+                itemConsumer.addItem(itemStack.copy(), i);
+                itemStack.setCount(0);
                 inventoryCosArmor.setItem(i, ItemStack.EMPTY);
             }
         }
@@ -36,7 +37,8 @@ public record UniversalGravesCompat() implements GraveInventoryMask {
     public boolean moveToPlayerExactly(ServerPlayer serverPlayer, ItemStack itemStack, int i, @Nullable Tag tag) {
         InventoryCosArmor inventoryCosArmor = ModObjects.invMan.getCosArmorInventory(serverPlayer.getUUID());
         if (inventoryCosArmor.getItem(i).isEmpty()) {
-            inventoryCosArmor.setItem(i, itemStack.copyAndClear());
+            inventoryCosArmor.setItem(i, itemStack.copy());
+            itemStack.setCount(0);
             return true;
         }
 
@@ -48,7 +50,8 @@ public record UniversalGravesCompat() implements GraveInventoryMask {
         Inventory inventory = serverPlayer.getInventory();
         for (int j = 0; j < inventory.getContainerSize(); j++) {
             if (inventory.getItem(j).isEmpty()) {
-                inventory.setItem(j, itemStack.copyAndClear());
+                inventory.setItem(j, itemStack.copy());
+                itemStack.setCount(0);
                 return true;
             }
         }
