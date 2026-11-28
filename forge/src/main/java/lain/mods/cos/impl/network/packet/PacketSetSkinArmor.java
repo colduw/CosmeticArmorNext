@@ -1,12 +1,11 @@
 package lain.mods.cos.impl.network.packet;
 
+import io.netty.buffer.ByteBuf;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
-import net.minecraft.network.PacketBuffer;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class PacketSetSkinArmor implements NetworkPacket {
-
     int slot;
     boolean isSkinArmor;
 
@@ -19,22 +18,22 @@ public class PacketSetSkinArmor implements NetworkPacket {
     }
 
     @Override
-    public void handlePacketClient(NetworkEvent.Context context) {
+    public void handlePacketClient(MessageContext context) {
     }
 
     @Override
-    public void handlePacketServer(NetworkEvent.Context context) {
-        context.enqueueWork(() -> ModObjects.invMan.getCosArmorInventory(context.getSender().getUUID()).setSkinArmor(slot, isSkinArmor));
+    public void handlePacketServer(MessageContext context) {
+        ModObjects.invMan.getCosArmorInventory(context.getServerHandler().player.getUniqueID()).setSkinArmor(slot, isSkinArmor);
     }
 
     @Override
-    public void readFromBuffer(PacketBuffer buffer) {
+    public void fromBytes(ByteBuf buffer) {
         slot = buffer.readByte();
         isSkinArmor = buffer.readBoolean();
     }
 
     @Override
-    public void writeToBuffer(PacketBuffer buffer) {
+    public void toBytes(ByteBuf buffer) {
         buffer.writeByte(slot);
         buffer.writeBoolean(isSkinArmor);
     }

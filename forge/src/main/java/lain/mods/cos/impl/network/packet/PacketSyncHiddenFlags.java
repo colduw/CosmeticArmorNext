@@ -1,16 +1,16 @@
 package lain.mods.cos.impl.network.packet;
 
+import io.netty.buffer.ByteBuf;
 import lain.mods.cos.impl.InventoryManager;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
-import net.minecraft.network.PacketBuffer;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 import java.util.UUID;
 
 public class PacketSyncHiddenFlags implements NetworkPacket {
-
     UUID uuid;
     String modid;
     String identifier;
@@ -27,33 +27,30 @@ public class PacketSyncHiddenFlags implements NetworkPacket {
     }
 
     @Override
-    public void handlePacketClient(NetworkEvent.Context context) {
-        context.enqueueWork(() -> {
-            if (InventoryManager.checkIdentifier(modid, identifier)) {
-                ModObjects.invMan.getCosArmorInventoryClient(uuid).setHidden(modid, identifier, hidden);
-            }
-        });
+    public void handlePacketClient(MessageContext context) {
+        if (InventoryManager.checkIdentifier(modid, identifier)) {
+            ModObjects.invMan.getCosArmorInventoryClient(uuid).setHidden(modid, identifier, hidden);
+        }
     }
 
     @Override
-    public void handlePacketServer(NetworkEvent.Context context) {
+    public void handlePacketServer(MessageContext context) {
     }
 
     @Override
-    public void readFromBuffer(PacketBuffer buffer) {
+    public void fromBytes(ByteBuf buffer) {
         uuid = new UUID(buffer.readLong(), buffer.readLong());
-        modid = buffer.readUtf(Short.MAX_VALUE);
-        identifier = buffer.readUtf(Short.MAX_VALUE);
+        modid = ByteBufUtils.readUTF8String(buffer);
+        identifier = ByteBufUtils.readUTF8String(buffer);
         hidden = buffer.readBoolean();
     }
 
     @Override
-    public void writeToBuffer(PacketBuffer buffer) {
+    public void toBytes(ByteBuf buffer) {
         buffer.writeLong(uuid.getMostSignificantBits());
         buffer.writeLong(uuid.getLeastSignificantBits());
-        buffer.writeUtf(modid, Short.MAX_VALUE);
-        buffer.writeUtf(identifier, Short.MAX_VALUE);
+        ByteBufUtils.writeUTF8String(buffer, modid);
+        ByteBufUtils.writeUTF8String(buffer, identifier);
         buffer.writeBoolean(hidden);
     }
-
 }

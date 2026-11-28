@@ -1,11 +1,12 @@
 package lain.mods.cos.impl.network.packet;
 
+import io.netty.buffer.ByteBuf;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketBuffer;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 import java.util.UUID;
 
@@ -29,31 +30,29 @@ public class PacketSyncCosArmor implements NetworkPacket {
     }
 
     @Override
-    public void handlePacketClient(NetworkEvent.Context context) {
-        context.enqueueWork(() -> {
-            ModObjects.invMan.getCosArmorInventoryClient(uuid).setStackInSlot(slot, itemCosArmor);
-            ModObjects.invMan.getCosArmorInventoryClient(uuid).setSkinArmor(slot, isSkinArmor);
-        });
+    public void handlePacketClient(MessageContext context) {
+        ModObjects.invMan.getCosArmorInventoryClient(uuid).setStackInSlot(slot, itemCosArmor);
+        ModObjects.invMan.getCosArmorInventoryClient(uuid).setSkinArmor(slot, isSkinArmor);
     }
 
     @Override
-    public void handlePacketServer(NetworkEvent.Context context) {
+    public void handlePacketServer(MessageContext context) {
     }
 
     @Override
-    public void readFromBuffer(PacketBuffer buffer) {
+    public void fromBytes(ByteBuf buffer) {
         uuid = new UUID(buffer.readLong(), buffer.readLong());
         slot = buffer.readByte();
         isSkinArmor = buffer.readBoolean();
-        itemCosArmor = buffer.readItem();
+        itemCosArmor = ByteBufUtils.readItemStack(buffer);
     }
 
     @Override
-    public void writeToBuffer(PacketBuffer buffer) {
+    public void toBytes(ByteBuf buffer) {
         buffer.writeLong(uuid.getMostSignificantBits());
         buffer.writeLong(uuid.getLeastSignificantBits());
         buffer.writeByte(slot);
         buffer.writeBoolean(isSkinArmor);
-        buffer.writeItem(itemCosArmor);
+        ByteBufUtils.writeItemStack(buffer, itemCosArmor);
     }
 }

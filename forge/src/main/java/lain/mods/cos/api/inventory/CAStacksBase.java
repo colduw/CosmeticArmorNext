@@ -1,8 +1,8 @@
 package lain.mods.cos.api.inventory;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.nbt.ListNBT;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.items.ItemStackHandler;
 
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  * This class extends {@link ItemStackHandler}. <br>
  * <br>
  * CosmeticArmorReworked uses 4 slots. <br>
- * Slot 0-3 are {@link net.minecraft.inventory.EquipmentSlotType#FEET FEET}, {@link net.minecraft.inventory.EquipmentSlotType#LEGS LEGS}, {@link net.minecraft.inventory.EquipmentSlotType#CHEST CHEST}, {@link net.minecraft.inventory.EquipmentSlotType#HEAD HEAD}. <br>
+ * Slot 0-3 are {@link net.minecraft.inventory.EntityEquipmentSlot#FEET FEET}, {@link net.minecraft.inventory.EntityEquipmentSlot#LEGS LEGS}, {@link net.minecraft.inventory.EntityEquipmentSlot#CHEST CHEST}, {@link net.minecraft.inventory.EntityEquipmentSlot#HEAD HEAD}. <br>
  * <br>
  * For toggling visibilities of other mods, use these methods: <br>
  * {@link #setHidden(String, String, boolean) setHidden}, {@link #isHidden(String, String) isHidden}, {@link #forEachHidden(BiConsumer) forEachHidden}.
@@ -38,20 +38,20 @@ public class CAStacksBase extends ItemStackHandler {
     }
 
     @Override
-    public void deserializeNBT(CompoundNBT nbt) {
-        setSize(nbt.contains("Size", Constants.NBT.TAG_INT) ? nbt.getInt("Size") : stacks.size());
+    public void deserializeNBT(NBTTagCompound nbt) {
+        setSize(nbt.hasKey("Size", Constants.NBT.TAG_INT) ? nbt.getInteger("Size") : stacks.size());
 
-        ListNBT tagList = nbt.getList("Items", Constants.NBT.TAG_COMPOUND);
-        for (int i = 0; i < tagList.size(); ++i) {
-            CompoundNBT itemTags = tagList.getCompound(i);
-            int slot = itemTags.getInt("Slot");
+        NBTTagList tagList = nbt.getTagList("Items", Constants.NBT.TAG_COMPOUND);
+        for (int i = 0; i < tagList.tagCount(); ++i) {
+            NBTTagCompound itemTags = tagList.getCompoundTagAt(i);
+            int slot = itemTags.getInteger("Slot");
 
             if (slot >= 0 && slot < stacks.size()) {
-                if (itemTags.contains("cosmeticArmorStack")) {
-                    stacks.set(slot, ItemStack.of(itemTags.getCompound("cosmeticArmorStack")));
+                if (itemTags.hasKey("cosmeticArmorStack")) {
+                    stacks.set(slot, new ItemStack(itemTags.getCompoundTag("cosmeticArmorStack")));
                 }
 
-                if (itemTags.contains("isSkinArmor")) {
+                if (itemTags.hasKey("isSkinArmor")) {
                     isSkinArmor[slot] = itemTags.getBoolean("isSkinArmor");
                 }
             }
@@ -96,30 +96,30 @@ public class CAStacksBase extends ItemStackHandler {
     }
 
     @Override
-    public CompoundNBT serializeNBT() {
-        ListNBT tagList = new ListNBT();
+    public NBTTagCompound serializeNBT() {
+        NBTTagList tagList = new NBTTagList();
         for (int i = 0; i < stacks.size(); ++i) {
             if (!stacks.get(i).isEmpty() || isSkinArmor(i)) {
-                CompoundNBT tag = new CompoundNBT();
-                tag.putInt("Slot", i);
+                NBTTagCompound tag = new NBTTagCompound();
+                tag.setInteger("Slot", i);
 
                 if (!stacks.get(i).isEmpty()) {
-                    tag.put("cosmeticArmorStack", stacks.get(i).save(new CompoundNBT()));
+                    tag.setTag("cosmeticArmorStack", stacks.get(i).writeToNBT(new NBTTagCompound()));
                 }
 
                 if (isSkinArmor(i)) {
-                    tag.putBoolean("isSkinArmor", true);
+                    tag.setBoolean("isSkinArmor", true);
                 }
 
-                tagList.add(tag);
+                tagList.appendTag(tag);
             }
         }
 
-        CompoundNBT provider = new CompoundNBT();
-        provider.put("Items", tagList);
-        provider.putInt("Size", stacks.size());
+        NBTTagCompound provider = new NBTTagCompound();
+        provider.setTag("Items", tagList);
+        provider.setInteger("Size", stacks.size());
         // writeUTF limit = a 16-bit unsigned integer = 65535 - Should be enough
-        provider.putString("Hidden", hidden.entrySet().stream().map(entry -> entry.getValue().stream().map(value -> entry.getKey() + ":" + value).collect(Collectors.joining("\0"))).collect(Collectors.joining("\0")));
+        provider.setString("Hidden", hidden.entrySet().stream().map(entry -> entry.getValue().stream().map(value -> entry.getKey() + ":" + value).collect(Collectors.joining("\0"))).collect(Collectors.joining("\0")));
         return provider;
     }
 

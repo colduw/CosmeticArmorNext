@@ -1,10 +1,11 @@
 package lain.mods.cos.impl.network.packet;
 
+import io.netty.buffer.ByteBuf;
 import lain.mods.cos.impl.InventoryManager;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
-import net.minecraft.network.PacketBuffer;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class PacketSetHiddenFlags implements NetworkPacket {
     String modid;
@@ -21,29 +22,27 @@ public class PacketSetHiddenFlags implements NetworkPacket {
     }
 
     @Override
-    public void handlePacketClient(NetworkEvent.Context context) {
+    public void handlePacketClient(MessageContext context) {
     }
 
     @Override
-    public void handlePacketServer(NetworkEvent.Context context) {
-        context.enqueueWork(() -> {
-            if (InventoryManager.checkIdentifier(modid, identifier)) {
-                ModObjects.invMan.getCosArmorInventory(context.getSender().getUUID()).setHidden(modid, identifier, set);
-            }
-        });
+    public void handlePacketServer(MessageContext context) {
+        if (InventoryManager.checkIdentifier(modid, identifier)) {
+            ModObjects.invMan.getCosArmorInventory(context.getServerHandler().player.getUniqueID()).setHidden(modid, identifier, set);
+        }
     }
 
     @Override
-    public void readFromBuffer(PacketBuffer buffer) {
-        modid = buffer.readUtf(Short.MAX_VALUE);
-        identifier = buffer.readUtf(Short.MAX_VALUE);
+    public void fromBytes(ByteBuf buffer) {
+        modid = ByteBufUtils.readUTF8String(buffer);
+        identifier = ByteBufUtils.readUTF8String(buffer);
         set = buffer.readBoolean();
     }
 
     @Override
-    public void writeToBuffer(PacketBuffer buffer) {
-        buffer.writeUtf(modid, Short.MAX_VALUE);
-        buffer.writeUtf(identifier, Short.MAX_VALUE);
+    public void toBytes(ByteBuf buffer) {
+        ByteBufUtils.writeUTF8String(buffer, modid);
+        ByteBufUtils.writeUTF8String(buffer, identifier);
         buffer.writeBoolean(set);
     }
 }

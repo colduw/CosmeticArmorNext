@@ -1,277 +1,116 @@
 package lain.mods.cos.impl.inventory;
 
-import com.mojang.datafixers.util.Pair;
-import lain.mods.cos.impl.ModObjects;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.MobEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.inventory.CraftResultInventory;
-import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.EquipmentSlotType;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.container.*;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.ContainerPlayer;
+import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.inventory.Slot;
+import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.*;
-import net.minecraft.network.play.server.SSetSlotPacket;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
-import java.util.Optional;
 
-public class ContainerCosArmor extends RecipeBookContainer<CraftingInventory> {
-    private static final ResourceLocation[] TEXTURE_EMPTY_SLOTS = new ResourceLocation[]{PlayerContainer.EMPTY_ARMOR_SLOT_BOOTS, PlayerContainer.EMPTY_ARMOR_SLOT_LEGGINGS, PlayerContainer.EMPTY_ARMOR_SLOT_CHESTPLATE, PlayerContainer.EMPTY_ARMOR_SLOT_HELMET};
-    private static final EquipmentSlotType[] SLOT_IDS = new EquipmentSlotType[]{EquipmentSlotType.HEAD, EquipmentSlotType.CHEST, EquipmentSlotType.LEGS, EquipmentSlotType.FEET};
+public class ContainerCosArmor extends ContainerPlayer {
+    private static final EntityEquipmentSlot[] SLOT_IDS = new EntityEquipmentSlot[]{EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST, EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET};
 
-    private final PlayerEntity player;
-
-    private final CraftingInventory craftingInventory = new CraftingInventory(this, 2, 2);
-    private final CraftResultInventory craftResultInventory = new CraftResultInventory();
-
-    public ContainerCosArmor(PlayerInventory invPlayer, InventoryCosArmor invCosArmor, PlayerEntity player, int windowId) {
-        super(ModObjects.getTypeContainerCosArmor(), windowId);
-
-        this.player = player;
-
-        // Crafting
-        this.addSlot(new CraftingResultSlot(player, craftingInventory, craftResultInventory, 0, 154, 28));
-        for (int i = 0; i < 2; ++i) {
-            for (int j = 0; j < 2; ++j) {
-                this.addSlot(new Slot(craftingInventory, j + i * 2, 98 + j * 18, 18 + i * 18));
-            }
-        }
-
-        // NormalArmor
-        for (int k = 0; k < 4; ++k) {
-            final EquipmentSlotType equipmentslottype = SLOT_IDS[k];
-            addSlot(new Slot(invPlayer, 39 - k, 8, 8 + k * 18) {
-                @Override
-                public boolean mayPickup(PlayerEntity playerIn) {
-                    ItemStack itemstack = getItem();
-                    return (itemstack.isEmpty() || playerIn.isCreative() || !EnchantmentHelper.hasBindingCurse(itemstack)) && super.mayPickup(playerIn);
-                }
-
-                @Override
-                @Nullable
-                @OnlyIn(Dist.CLIENT)
-                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(PlayerContainer.BLOCK_ATLAS, TEXTURE_EMPTY_SLOTS[equipmentslottype.getIndex()]);
-                }
-
-                @Override
-                public int getMaxStackSize() {
-                    return 1;
-                }
-
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return MobEntity.getEquipmentSlotForItem(stack) == equipmentslottype;
-                }
-            });
-        }
-
-        // PlayerInventory & HotBar
-        for (int i = 0; i < 3; ++i) {
-            for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(invPlayer, j + (i + 1) * 9, 8 + j * 18, 84 + i * 18));
-            }
-        }
-
-        // HotBar
-        for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(invPlayer, i, 8 + i * 18, 142));
-        }
-
-        // OffHand
-        addSlot(new Slot(invPlayer, 40, 77, 62) {
-            @Override
-            @Nullable
-            @OnlyIn(Dist.CLIENT)
-            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                return Pair.of(PlayerContainer.BLOCK_ATLAS, PlayerContainer.EMPTY_ARMOR_SLOT_SHIELD);
-            }
-
-        });
+    public ContainerCosArmor(InventoryPlayer invPlayer, InventoryCosArmor invCosArmor, EntityPlayer player) {
+        super(invPlayer, !player.world.isRemote, player);
 
         // CosmeticArmor
         for (int i = 0; i < 4; i++) {
-            final EquipmentSlotType equipmentslottype = SLOT_IDS[i];
-            addSlot(new Slot(invCosArmor, 3 - i, 98 + i * 18, 62) {
-
+            final EntityEquipmentSlot equipmentslottype = SLOT_IDS[i];
+            final int j = i;
+            addSlotToContainer(new Slot(invCosArmor, 3 - i, 98 + i * 18, 62) {
                 @Override
-                @Nullable
-                @OnlyIn(Dist.CLIENT)
-                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(PlayerContainer.BLOCK_ATLAS, TEXTURE_EMPTY_SLOTS[equipmentslottype.getIndex()]);
-                }
-
-                @Override
-                public int getMaxStackSize() {
+                public int getSlotStackLimit() {
                     return 1;
                 }
 
+                @Nullable
                 @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return MobEntity.getEquipmentSlotForItem(stack) == equipmentslottype;
+                public String getSlotTexture() {
+                    return ItemArmor.EMPTY_SLOT_NAMES[equipmentslottype.getIndex()];
+                }
+
+                @Override
+                public boolean isItemValid(ItemStack itemStack) {
+                    if (itemStack.isEmpty()) {
+                        return false;
+                    }
+
+                    return itemStack.getItem().isValidArmor(itemStack, SLOT_IDS[j], player);
                 }
             });
         }
     }
 
-    // net.minecraft.world.inventory.InventoryMenu.slotChangedCraftingGrid()
-    private static void slotChangedCraftingGrid(Container p_150547_, ServerWorld p_379963_, PlayerEntity p_150549_, CraftingInventory p_150550_, CraftResultInventory p_150551_) {
-        ServerPlayerEntity serverplayer = (ServerPlayerEntity) p_150549_;
-        ItemStack itemstack = ItemStack.EMPTY;
-        Optional<ICraftingRecipe> optional = p_379963_.getServer().getRecipeManager().getRecipeFor(IRecipeType.CRAFTING, p_150550_, p_379963_);
-        if (optional.isPresent()) {
-            ICraftingRecipe craftingrecipe = optional.get();
-            if (p_150551_.setRecipeUsed(p_379963_, serverplayer, craftingrecipe)) {
-                itemstack = craftingrecipe.assemble(p_150550_);
-            }
-        }
-
-        p_150551_.setItem(0, itemstack);
-        serverplayer.connection.send(new SSetSlotPacket(p_150547_.containerId, 0, itemstack));
-    }
-
     @Override
-    public void slotsChanged(IInventory inventoryIn) {
-        if (player.level instanceof ServerWorld) {
-            ServerWorld level = (ServerWorld) player.level;
-            slotChangedCraftingGrid(this, level, player, craftingInventory, craftResultInventory);
-        }
-    }
-
-    @Override
-    public void removed(PlayerEntity playerIn) {
-        super.removed(playerIn);
-
-        craftResultInventory.clearContent();
-        if (!playerIn.level.isClientSide) {
-            clearContainer(playerIn, playerIn.level, craftingInventory);
-        }
-    }
-
-    @Override
-    public boolean stillValid(PlayerEntity playerIn) {
-        return true;
-    }
-
-    @Override
-    public ItemStack quickMoveStack(PlayerEntity player, int slotIndex) {
+    public ItemStack transferStackInSlot(EntityPlayer player, int slotIndex) {
         ItemStack stack = ItemStack.EMPTY;
-        Slot slot = slots.get(slotIndex);
+        Slot slot = inventorySlots.get(slotIndex);
 
-        if (slot.hasItem()) {
-            ItemStack stack1 = slot.getItem();
+        if (slot != null && slot.getHasStack()) {
+            ItemStack stack1 = slot.getStack();
             stack = stack1.copy();
-            EquipmentSlotType desiredSlot = MobEntity.getEquipmentSlotForItem(stack);
+            EntityEquipmentSlot desiredSlot = EntityLiving.getSlotForItemStack(stack);
 
             if (slotIndex == 0) // CraftingResult
             {
-                if (!moveItemStackTo(stack1, 9, 45, true))
+                if (!mergeItemStack(stack1, 9, 45, true))
                     return ItemStack.EMPTY;
 
-                slot.onQuickCraft(stack1, stack);
+                slot.onSlotChange(stack1, stack);
             } else if ((slotIndex >= 1) && (slotIndex < 5)) // CraftingGrid
             {
-                if (!moveItemStackTo(stack1, 9, 45, false))
+                if (!mergeItemStack(stack1, 9, 45, false))
                     return ItemStack.EMPTY;
             } else if ((slotIndex >= 5) && (slotIndex < 9)) // NormalArmor
             {
-                if (!moveItemStackTo(stack1, 9, 45, false))
+                if (!mergeItemStack(stack1, 9, 45, false))
                     return ItemStack.EMPTY;
             } else if ((slotIndex >= 46) && (slotIndex < 50)) // CosmeticArmor
             {
-                if (!moveItemStackTo(stack1, 9, 45, false))
+                if (!mergeItemStack(stack1, 9, 45, false))
                     return ItemStack.EMPTY;
-            } else if (desiredSlot.getType() == EquipmentSlotType.Group.ARMOR && !slots.get(8 - desiredSlot.getIndex()).hasItem()) // ItemArmor - check NormalArmor slots
+            } else if (desiredSlot.getSlotType() == EntityEquipmentSlot.Type.ARMOR && !inventorySlots.get(8 - desiredSlot.getIndex()).getHasStack()) // ItemArmor - check NormalArmor slots
             {
                 int j = 8 - desiredSlot.getIndex();
 
-                if (!moveItemStackTo(stack1, j, j + 1, false))
+                if (!mergeItemStack(stack1, j, j + 1, false))
                     return ItemStack.EMPTY;
-            } else if (desiredSlot.getType() == EquipmentSlotType.Group.ARMOR && !slots.get(49 - desiredSlot.getIndex()).hasItem()) // ItemArmor - check CosmeticArmor slots
+            } else if (desiredSlot.getSlotType() == EntityEquipmentSlot.Type.ARMOR && !inventorySlots.get(49 - desiredSlot.getIndex()).getHasStack()) // ItemArmor - check CosmeticArmor slots
             {
                 int j = 49 - desiredSlot.getIndex();
 
-                if (!moveItemStackTo(stack1, j, j + 1, false))
+                if (!mergeItemStack(stack1, j, j + 1, false))
                     return ItemStack.EMPTY;
             } else if ((slotIndex >= 9) && (slotIndex < 36)) // PlayerInventory
             {
-                if (!moveItemStackTo(stack1, 36, 45, false))
+                if (!mergeItemStack(stack1, 36, 45, false))
                     return ItemStack.EMPTY;
             } else if ((slotIndex >= 36) && (slotIndex < 45)) // PlayerHotBar
             {
-                if (!moveItemStackTo(stack1, 9, 36, false))
+                if (!mergeItemStack(stack1, 9, 36, false))
                     return ItemStack.EMPTY;
-            } else if (!moveItemStackTo(stack1, 9, 45, false)) {
+            } else if (!mergeItemStack(stack1, 9, 45, false)) {
                 return ItemStack.EMPTY;
             }
 
             if (stack1.isEmpty())
-                slot.set(ItemStack.EMPTY);
+                slot.putStack(ItemStack.EMPTY);
             else
-                slot.setChanged();
+                slot.onSlotChanged();
 
             if (stack1.getCount() == stack.getCount())
                 return ItemStack.EMPTY;
 
             slot.onTake(player, stack1);
             if (slotIndex == 0)
-                player.drop(stack1, false);
+                player.dropItem(stack1, false);
         }
 
         return stack;
-    }
-
-    @Override
-    public boolean canTakeItemForPickAll(ItemStack stack, Slot slotIn) {
-        return slotIn.container != craftResultInventory && super.canTakeItemForPickAll(stack, slotIn);
-    }
-
-    @Override
-    public void fillCraftSlotsStackedContents(RecipeItemHelper itemHelper) {
-        craftingInventory.fillStackedContents(itemHelper);
-    }
-
-    @Override
-    public void clearCraftingContent() {
-        craftResultInventory.clearContent();
-        craftingInventory.clearContent();
-    }
-
-    @Override
-    public boolean recipeMatches(IRecipe<? super CraftingInventory> p_40118_) {
-        return p_40118_.matches(craftingInventory, player.level);
-    }
-
-    @Override
-    public int getResultSlotIndex() {
-        return 0;
-    }
-
-    @Override
-    public int getGridWidth() {
-        return craftingInventory.getWidth();
-    }
-
-    @Override
-    public int getGridHeight() {
-        return craftingInventory.getHeight();
-    }
-
-    @Override
-    public int getSize() {
-        return 5;
-    }
-
-    @Override
-    public RecipeBookCategory getRecipeBookType() {
-        return RecipeBookCategory.CRAFTING;
     }
 }

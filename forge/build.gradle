@@ -2,7 +2,6 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'net.minecraftforge.gradle' version '[5.0,5.2)'
-    id 'org.spongepowered.mixin' version '0.7+'
 }
 
 version = mod_version
@@ -20,32 +19,13 @@ minecraft {
     accessTransformer = file("src/main/resources/META-INF/accesstransformer.cfg")
 }
 
-mixin {
-    add sourceSets.main, "${mod_id}.refmap.json"
-    config "${mod_id}-mixins.json"
-}
-
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
     srcDir '../common/src/main/resources'
 }
 
-repositories {
-    maven {
-        url = "https://cursemaven.com"
-
-        content {
-            includeGroup "curse.maven"
-        }
-    }
-}
-
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
-
-    implementation fg.deobf("curse.maven:corpse-316582:${corpse_version}")
-    implementation fg.deobf("curse.maven:gravestone-238551:${gravestone_version}")
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -67,7 +47,7 @@ tasks.named('processResources', ProcessResources).configure {
     ]
     inputs.properties replaceProperties
 
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+    filesMatching(['mcmod.info', 'pack.mcmeta']) {
         expand replaceProperties + [project: project]
     }
 }
@@ -84,7 +64,7 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Title'  : project.name,
                 'Implementation-Version': project.jar.archiveVersion,
                 'Implementation-Vendor' : mod_authors,
-                'MixinConfigs'          : "${mod_id}-mixins.json"
+                'FMLAT'                 : "accesstransformer.cfg"
         ])
     }
 

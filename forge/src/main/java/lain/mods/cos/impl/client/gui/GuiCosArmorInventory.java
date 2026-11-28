@@ -1,7 +1,5 @@
 package lain.mods.cos.impl.client.gui;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
-import com.mojang.blaze3d.systems.RenderSystem;
 import lain.mods.cos.impl.ModConfigs;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.inventory.ContainerCosArmor;
@@ -9,25 +7,26 @@ import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.packet.PacketSetSkinArmor;
 import lain.mods.cos.init.ModConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.AbstractGui;
-import net.minecraft.client.gui.DisplayEffectsScreen;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiButtonImage;
+import net.minecraft.client.gui.inventory.GuiContainerCreative;
+import net.minecraft.client.gui.inventory.GuiInventory;
+import net.minecraft.client.gui.recipebook.GuiRecipeBook;
 import net.minecraft.client.gui.recipebook.IRecipeShownListener;
-import net.minecraft.client.gui.recipebook.RecipeBookGui;
-import net.minecraft.client.gui.screen.inventory.CreativeScreen;
-import net.minecraft.client.gui.screen.inventory.InventoryScreen;
-import net.minecraft.client.gui.widget.button.ImageButton;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.container.ClickType;
-import net.minecraft.inventory.container.Slot;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.InventoryEffectRenderer;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.inventory.ClickType;
+import net.minecraft.inventory.Slot;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
 
-public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor> implements IRecipeShownListener {
+import java.io.IOException;
+
+public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRecipeShownListener {
     public static final ResourceLocation INVENTORY = new ResourceLocation("minecraft", "textures/gui/container/inventory.png");
     public static final ResourceLocation SLOT = new ResourceLocation(ModConstants.MODID, "textures/gui/sprites/container/slot.png");
-    public static final ResourceLocation RECIPE_BUTTON_TEXTURE = new ResourceLocation("minecraft", "textures/gui/recipe_button.png");
+    public static final ResourceLocation RECIPE_BUTTON_TEXTURE = new ResourceLocation(ModConstants.MODID, "textures/gui/recipe_button.png");
 
     public static final ResourceLocation COSARMOR_BUTTON = new ResourceLocation(ModConstants.MODID, "textures/gui/cosarmor_button.png");
     public static final ResourceLocation COSARMOR_BUTTON_BLANK = new ResourceLocation(ModConstants.MODID, "textures/gui/cosarmor_button_blank.png");
@@ -35,62 +34,55 @@ public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor
     public static final ResourceLocation COSARMOR_TOGGLE_BUTTON = new ResourceLocation(ModConstants.MODID, "textures/gui/cosarmor_toggle_button.png");
     public static final ResourceLocation COSARMOR_TOGGLE_BUTTON_BLANK = new ResourceLocation(ModConstants.MODID, "textures/gui/cosarmor_toggle_button_blank.png");
 
-    private final RecipeBookGui recipeBook = new RecipeBookGui() {
+    private final GuiRecipeBook recipeBook = new GuiRecipeBook() {
         @Override
         public boolean isVisible() {
-            return super.isVisible() && !ModConfigs.CosArmorDisableRecipeBook.get();
-        }
-
-        @Override
-        public void setVisible(boolean visible) {
-            super.setVisible(!super.isVisible());
+            return super.isVisible() && !ModConfigs.CosArmorDisableRecipeBook;
         }
     };
 
-    private final Minecraft mc = Minecraft.getInstance();
     public float oldMouseX;
     public float oldMouseY;
     private boolean useMousePos;
     private boolean buttonClicked;
     private boolean widthTooNarrow;
 
-    public GuiCosArmorInventory(ContainerCosArmor container, PlayerInventory invPlayer, ITextComponent displayName) {
-        super(container, invPlayer, new TranslationTextComponent("container.crafting"));
-        titleLabelX = 97;
-
+    public GuiCosArmorInventory(ContainerCosArmor container) {
+        super(container);
         smoothTransition();
     }
 
     @Override
-    protected void renderLabels(MatrixStack graphics, int mouseX, int mouseY) {
-        font.draw(graphics, title, titleLabelX, titleLabelY, ModConfigs.CosArmorCraftingTextColor.get() | 0xFF000000);
+    protected void drawGuiContainerForegroundLayer(int p_146979_1_, int p_146979_2_) {
+        fontRenderer.drawString(I18n.format("container.crafting"), 97, 8, ModConfigs.CosArmorCraftingTextColor | 0xFF000000);
     }
 
     @Override
-    public void render(MatrixStack graphics, int mouseX, int mouseY, float partialTicks) {
-        renderBackground(graphics);
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        drawDefaultBackground();
+
         if (recipeBook.isVisible() && widthTooNarrow) {
-            renderBackground(graphics);
-            recipeBook.render(graphics, mouseX, mouseY, partialTicks);
+            drawGuiContainerBackgroundLayer(partialTicks, mouseX, mouseY);
+            recipeBook.render(mouseX, mouseY, partialTicks);
         } else {
-            super.render(graphics, mouseX, mouseY, partialTicks);
-            recipeBook.render(graphics, mouseX, mouseY, partialTicks);
-            recipeBook.renderGhostRecipe(graphics, leftPos, topPos, false, partialTicks);
+            super.drawScreen(mouseX, mouseY, partialTicks);
+            recipeBook.render(mouseX, mouseY, partialTicks);
+            recipeBook.renderGhostRecipe(guiLeft, guiTop, false, partialTicks);
         }
 
-        renderTooltip(graphics, mouseX, mouseY);
-        recipeBook.renderTooltip(graphics, leftPos, topPos, mouseX, mouseY);
+        renderHoveredToolTip(mouseX, mouseY);
+        recipeBook.renderTooltip(guiLeft, guiTop, mouseX, mouseY);
         oldMouseX = (float) mouseX;
         oldMouseY = (float) mouseY;
     }
 
     @Override
-    protected void renderBg(MatrixStack graphics, float partialTicks, int mouseX, int mouseY) {
-        int i = leftPos;
-        int j = topPos;
-        lblit(graphics, INVENTORY, i, j, 0, 0, imageWidth, imageHeight, 256, 256);
+    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
+        int i = getGuiLeft();
+        int j = getGuiTop();
+        lblit(INVENTORY, i, j, 0, 0, xSize, ySize, 256, 256);
         for (int k = 0; k < 4; k++) {
-            lblit(graphics, SLOT, leftPos + 97 + k * 18, topPos + 61, 0, 0, 18, 18, 18, 18);
+            lblit(SLOT, guiLeft + 97 + k * 18, guiTop + 61, 0, 0, 18, 18, 18, 18);
         }
         if (useMousePos) {
             oldMouseX = (float) mouseX;
@@ -98,95 +90,103 @@ public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor
             useMousePos = false;
         }
 
-        InventoryScreen.renderEntityInInventory(i + 51, j + 75, 30, (float) (i + 51) - oldMouseX, (float) (j + 75 - 50) - oldMouseY, minecraft.player);
+        GuiInventory.drawEntityOnScreen(i + 51, j + 75, 30, (float) (i + 51) - oldMouseX, (float) (j + 75 - 50) - oldMouseY, mc.player);
     }
 
     @Override
-    public void tick() {
+    public void updateScreen() {
+        super.updateScreen();
         recipeBook.tick();
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (recipeBook.mouseClicked(mouseX, mouseY, button)) {
-            this.setFocused(this.recipeBook);
-            return true;
-        } else {
-            return (!this.widthTooNarrow || !this.recipeBook.isVisible()) && super.mouseClicked(mouseX, mouseY, button);
+    protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException {
+        if (!recipeBook.mouseClicked(mouseX, mouseY, button)) {
+            if (!this.widthTooNarrow || !this.recipeBook.isVisible()) {
+                super.mouseClicked(mouseX, mouseY, button);
+            }
         }
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public void mouseReleased(int mouseX, int mouseY, int button) {
         if (buttonClicked) {
             buttonClicked = false;
-            return true;
+            return;
         }
 
-        return super.mouseReleased(mouseX, mouseY, button);
+        super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
-    protected void init() {
-        super.init();
+    public void initGui() {
+        super.initGui();
         widthTooNarrow = width < 379;
-        recipeBook.init(width, height, mc, widthTooNarrow, menu);
-        leftPos = recipeBook.updateScreenPosition(widthTooNarrow, width, imageWidth);
-        addWidget(recipeBook);
-        setInitialFocus(recipeBook);
+        recipeBook.func_194303_a(width, height, mc, widthTooNarrow, ((ContainerCosArmor) inventorySlots).craftMatrix);
+        guiLeft = recipeBook.updateScreenPosition(widthTooNarrow, width, xSize);
 
-        if (!ModConfigs.CosArmorDisableRecipeBook.get()) {
-            addButton(new ImageButton(leftPos + 76, topPos + 27, 20, 18, 0, 0, 19, RECIPE_BUTTON_TEXTURE, button -> {
-                recipeBook.initVisuals(widthTooNarrow);
-                recipeBook.toggleVisibility();
-                leftPos = recipeBook.updateScreenPosition(widthTooNarrow, width, imageWidth);
-                ((ImageButton) button).setPosition(leftPos + 76, topPos + 27);
-                buttonClicked = true;
-            }));
+        if (!ModConfigs.CosArmorDisableRecipeBook) {
+            addButton(new GuiButtonImage(777, getGuiLeft() + 76, getGuiTop() + 27, 20, 18, 0, 0, 19, RECIPE_BUTTON_TEXTURE));
         }
 
-        InventoryCosArmor inventoryCosArmor = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUUID());
+        InventoryCosArmor inventoryCosArmor = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUniqueID());
         for (int i = 0; i < 4; i++) {
             int j = 3 - i;
-            addButton(new GuiCosArmorToggleButton(leftPos + 97 + 18 * i, topPos + 61, 5, 5, StringTextComponent.EMPTY, inventoryCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
-                InventoryCosArmor inv = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUUID());
+            addButton(new GuiCosArmorToggleButton(444 + j, getGuiLeft() + 97 + 18 * i, getGuiTop() + 61, 5, 5, "", inventoryCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
+                InventoryCosArmor inv = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUniqueID());
                 inv.setSkinArmor(j, !inv.isSkinArmor(j));
                 ((GuiCosArmorToggleButton) button).state = inv.isSkinArmor(j) ? 1 : 0;
                 ModObjects.network.sendToServer(new PacketSetSkinArmor(j, inv.isSkinArmor(j)));
+                buttonClicked = true;
             }));
         }
     }
 
     @Override
-    public RecipeBookGui getRecipeBookComponent() {
+    protected void actionPerformed(GuiButton button) throws IOException {
+        if (button.id == 777) {
+            recipeBook.initVisuals(widthTooNarrow, ((ContainerCosArmor) inventorySlots).craftMatrix);
+            recipeBook.toggleVisibility();
+
+            guiLeft = recipeBook.updateScreenPosition(widthTooNarrow, width, xSize);
+            ((GuiButtonImage) button).setPosition(getGuiLeft() + 76, getGuiTop() + 27);
+            buttonClicked = true;
+        }
+    }
+
+    @Override
+    public GuiRecipeBook func_194310_f() {
         return recipeBook;
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
-        boolean bl = mouseX < (double)guiLeft || mouseY < (double)guiTop || mouseX >= (double)(guiLeft + this.imageWidth) || mouseY >= (double)(guiTop + this.imageHeight);
-        return recipeBook.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight, mouseButton) && bl;
+    protected boolean hasClickedOutside(int mouseX, int mouseY, int guiLeft, int guiTop) {
+        boolean bl =  mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + this.xSize || mouseY >= guiTop + this.ySize;
+        return recipeBook.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, xSize, ySize) && bl;
     }
 
     @Override
-    protected boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
-        return (!widthTooNarrow || !recipeBook.isVisible()) && super.isHovering(x, y, width, height, mouseX, mouseY);
+    public boolean isPointInRegion(int x, int y, int width, int height, int mouseX, int mouseY) {
+        return !buttonClicked && (!widthTooNarrow || !recipeBook.isVisible()) && super.isPointInRegion(x, y, width, height, mouseX, mouseY);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return recipeBook.keyPressed(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
+    public void keyTyped(char codePoint, int modifiers) throws IOException {
+        if (!recipeBook.keyPressed(codePoint, modifiers)) {
+            super.keyTyped(codePoint, modifiers);
+        }
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        return recipeBook.charTyped(codePoint, modifiers) || super.charTyped(codePoint, modifiers);
-    }
-
-    @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickType type) {
-        super.slotClicked(slot, slotId, mouseButton, type);
+    protected void handleMouseClick(Slot slot, int slotId, int mouseButton, ClickType type) {
+        super.handleMouseClick(slot, slotId, mouseButton, type);
         recipeBook.slotClicked(slot);
+    }
+
+    @Override
+    public void onGuiClosed() {
+        recipeBook.removed();
+        super.onGuiClosed();
     }
 
     @Override
@@ -195,20 +195,20 @@ public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor
     }
 
     private void smoothTransition() {
-        Minecraft mc = Minecraft.getInstance(); // "minecraft" is null before init(), so get one for now.
-        if (mc.screen instanceof InventoryScreen) {
-            oldMouseX = InventoryScreenAccess.getXMouse((InventoryScreen) mc.screen);
-            oldMouseY = InventoryScreenAccess.getYMouse((InventoryScreen) mc.screen);
-        } else if (mc.screen instanceof CreativeScreen) {
+        Minecraft mc = Minecraft.getMinecraft(); // "minecraft" is null before init(), so get one for now.
+        if (mc.currentScreen instanceof GuiInventory) {
+            oldMouseX = InventoryScreenAccess.getXMouse((GuiInventory) mc.currentScreen);
+            oldMouseY = InventoryScreenAccess.getYMouse((GuiInventory) mc.currentScreen);
+        } else if (mc.currentScreen instanceof GuiContainerCreative) {
             useMousePos = true;
         }
     }
 
-    private void lblit(MatrixStack poseStack, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
-        Minecraft.getInstance().getTextureManager().bind(texture);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        AbstractGui.blit(poseStack, x, y, u, v, width, height, textureWidth, textureHeight);
+    private void lblit(ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
+        Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        Gui.drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, textureWidth, textureHeight);
     }
 }

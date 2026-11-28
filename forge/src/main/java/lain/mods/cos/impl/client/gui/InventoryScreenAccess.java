@@ -1,22 +1,21 @@
 package lain.mods.cos.impl.client.gui;
 
-
-import net.minecraft.client.gui.screen.inventory.InventoryScreen;
+import net.minecraft.client.gui.inventory.GuiInventory;
 
 public class InventoryScreenAccess {
-    public static float getXMouse(InventoryScreen screen) {
-        return screen.xMouse;
+    public static float getXMouse(GuiInventory screen) {
+        return screen.oldMouseX;
     }
 
-    public static float getYMouse(InventoryScreen screen) {
-        return screen.yMouse;
+    public static float getYMouse(GuiInventory screen) {
+        return screen.oldMouseY;
     }
 
-    public static void setXMouse(InventoryScreen screen, float xMouse) {
-        screen.xMouse = xMouse;
+    public static void setXMouse(GuiInventory screen, float xMouse) {
+        screen.oldMouseX = xMouse;
     }
 
-    public static void setYMouse(InventoryScreen screen, float yMouse) {
-        screen.yMouse = yMouse;
+    public static void setYMouse(GuiInventory screen, float yMouse) {
+        screen.oldMouseY = yMouse;
     }
 }

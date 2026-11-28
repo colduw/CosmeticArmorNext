@@ -1,42 +1,57 @@
 package lain.mods.cos.impl.client.gui;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
-import com.mojang.blaze3d.systems.RenderSystem;
 import lain.mods.cos.impl.ModConfigs;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.AbstractGui;
-import net.minecraft.client.gui.widget.button.Button;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.ITextComponent;
 
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
-public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreativeInvWidget {
-
+public class GuiCosArmorButton extends GuiButton implements IShiftingWidget, ICreativeInvWidget {
     private final BiConsumer<GuiCosArmorButton, Boolean> onCreativeTabChanged;
+    private final Consumer<GuiButton> onPress;
 
-    public GuiCosArmorButton(int x, int y, int width, int height, ITextComponent message, Button.IPressable onPress, BiConsumer<GuiCosArmorButton, Boolean> onCreativeTabChanged) {
-        super(x, y, width, height, message, onPress);
+    public GuiCosArmorButton(int id, int x, int y, int width, int height, String message, Consumer<GuiButton> onPress, BiConsumer<GuiCosArmorButton, Boolean> onCreativeTabChanged) {
+        super(id, x, y, width, height, message);
         this.onCreativeTabChanged = onCreativeTabChanged;
+        this.onPress = onPress;
     }
 
     @Override
-    public void renderButton(MatrixStack graphics, int mouseX, int mouseY, float partialTicks) {
-        boolean state = isHovered();
-        if (state) {
-            drawCenteredString(graphics, Minecraft.getInstance().font, getMessage(), getX() + 4, getY() + height, ModConfigs.CosArmorTextColor.get() | 0xFF000000);
+    public boolean mousePressed(Minecraft p_146116_1_, int p_146116_2_, int p_146116_3_) {
+        if (!super.mousePressed(p_146116_1_, p_146116_2_, p_146116_3_)) {
+            return false;
+        }
+        onPress.accept(this);
+        return true;
+    }
+
+    @Override
+    public void drawButton(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
+        if (!visible) {
+            return;
         }
 
-        switch (ModConfigs.CosArmorButtonStyle.get()) {
+        hovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
+
+        boolean state = hovered;
+        if (state) {
+            drawCenteredString(mc.fontRenderer, displayString, getX() + 4, getY() + height, ModConfigs.CosArmorTextColor | 0xFF000000);
+        }
+
+        switch (ModConfigs.CosArmorButtonStyle) {
             case CUSTOM_COLOR: {
-                lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+                lblit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
 
                 if (state) {
-                    fill(graphics, getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonStyle_Active.get() | 0xFF000000);
-                    lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
+                    drawRect(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonStyle_Active | 0xFF000000);
+                    lblit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
                 } else {
-                    fill(graphics, getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonStyle_Inactive.get() | 0xFF000000);
-                    lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
+                    drawRect(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonStyle_Inactive | 0xFF000000);
+                    lblit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
                 }
 
                 break;
@@ -44,18 +59,18 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
 
             case GRADIENT: {
                 if (state) {
-                    fillGradient(graphics, getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonActiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorButtonActiveGradientEnd.get() | 0xFF000000);
-                    lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
+                    drawGradientRect(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonActiveGradientStart | 0xFF000000, ModConfigs.CosArmorButtonActiveGradientEnd | 0xFF000000);
+                    lblit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
                 } else {
-                    fillGradient(graphics, getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonInactiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorButtonInactiveGradientEnd.get() | 0xFF000000);
-                    lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
+                    drawGradientRect(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonInactiveGradientStart | 0xFF000000, ModConfigs.CosArmorButtonInactiveGradientEnd | 0xFF000000);
+                    lblit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
                 }
 
                 break;
             }
 
             default:
-                lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+                lblit(GuiCosArmorInventory.COSARMOR_BUTTON, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
                 break;
         }
     }
@@ -68,12 +83,12 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
         return y;
     }
 
-    private void lblit(MatrixStack poseStack, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
-        Minecraft.getInstance().getTextureManager().bind(texture);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        AbstractGui.blit(poseStack, x, y, u, v, width, height, textureWidth, textureHeight);
+    private void lblit(ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
+        Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        Gui.drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, textureWidth, textureHeight);
     }
 
     @Override

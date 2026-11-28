@@ -1,28 +1,27 @@
 package lain.mods.cos.impl.network.packet;
 
+import io.netty.buffer.ByteBuf;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
-import net.minecraft.network.PacketBuffer;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class PacketOpenNormalInventory implements NetworkPacket {
     public PacketOpenNormalInventory() {
     }
 
     @Override
-    public void handlePacketClient(NetworkEvent.Context context) {
+    public void handlePacketClient(MessageContext context) {
     }
 
     @Override
-    public void handlePacketServer(NetworkEvent.Context context) {
-        context.enqueueWork(() -> context.getSender().doCloseContainer());
+    public void handlePacketServer(MessageContext context) {
+        context.getServerHandler().player.closeContainer();
     }
 
     @Override
-    public void readFromBuffer(PacketBuffer buffer) {
+    public void fromBytes(ByteBuf buf) {
     }
 
     @Override
-    public void writeToBuffer(PacketBuffer buffer) {
+    public void toBytes(ByteBuf buf) {
     }
-
 }

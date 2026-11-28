@@ -1,94 +1,78 @@
 package lain.mods.cos.impl.network;
 
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.network.NetworkEvent;
-import net.minecraftforge.fml.network.NetworkRegistry;
-import net.minecraftforge.fml.network.PacketDistributor;
-import net.minecraftforge.fml.network.simple.SimpleChannel;
-import net.minecraftforge.network.*;
-
-import java.util.function.Supplier;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
+import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
+import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
+import net.minecraftforge.fml.relauncher.Side;
 
 public class NetworkManager {
-    protected final SimpleChannel channel;
+    protected final SimpleNetworkWrapper channel;
 
-    public NetworkManager(ResourceLocation name, String version) {
-        if (name == null || version == null)
+    public NetworkManager(String name) {
+        if (name == null)
             throw new IllegalArgumentException();
-        channel = NetworkRegistry.newSimpleChannel(name, () -> version, version::equals, version::equals);
+
+        channel = NetworkRegistry.INSTANCE.newSimpleChannel(name);
     }
 
-    public <T extends NetworkPacket> void registerPacket(int discriminator, Class<T> packetClass, Supplier<T> packetSupplier) {
-        if (packetClass == null || packetSupplier == null || packetSupplier.get() == null)
-            throw new IllegalArgumentException();
-        channel.registerMessage(discriminator, packetClass, NetworkPacket::writeToBuffer, b -> {
-            T p =  packetSupplier.get();
-            p.readFromBuffer(b);
-            return p;
-        }, (p, s) -> {
-            switch (s.get().getDirection().getReceptionSide()) {
-                case CLIENT:
-                    p.handlePacketClient(s.get());
-                    s.get().setPacketHandled(true);
-                    break;
-                case SERVER:
-                    p.handlePacketServer(s.get());
-                    s.get().setPacketHandled(true);
-                    break;
-                default:
-                    break;
+    protected final IMessageHandler<NetworkPacket, IMessage> handler = (packet, ctx) -> {
+        FMLCommonHandler.instance().getWorldThread(ctx.netHandler).addScheduledTask(() -> {
+            if (ctx.side == Side.CLIENT) {
+                packet.handlePacketClient(ctx);
+            } else {
+                packet.handlePacketServer(ctx);
             }
         });
+
+        return null;
+    };
+
+    public <T extends NetworkPacket> void registerPacket(int discriminator, Class<T> tClass) {
+        if ((discriminator < 0 || discriminator > 255) || tClass == null) {
+            throw new IllegalArgumentException("Invalid discriminator, or tClass is invalid");
+        }
+
+        channel.registerMessage(handler, tClass, discriminator, Side.CLIENT);
+        channel.registerMessage(handler, tClass, discriminator, Side.SERVER);
     }
 
-    public <T extends NetworkPacket> void send(T packet, PacketDistributor.PacketTarget target) {
-        if (packet == null || target == null)
-            throw new IllegalArgumentException();
-        channel.send(target, packet);
-    }
-
-    public <T extends NetworkPacket> void sendTo(T packet, ServerPlayerEntity player) {
+    public <T extends NetworkPacket> void sendTo(T packet, EntityPlayerMP player) {
         if (packet == null || player == null)
             throw new IllegalArgumentException();
-        channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        channel.sendTo(packet, player);
     }
 
     public <T extends NetworkPacket> void sendToAll(T packet) {
         if (packet == null)
             throw new IllegalArgumentException();
-        channel.send(PacketDistributor.ALL.noArg(), packet);
+        channel.sendToAll(packet);
     }
 
-    public <T extends NetworkPacket> void sendToAllAround(T packet, PacketDistributor.TargetPoint point) {
+    public <T extends NetworkPacket> void sendToAllAround(T packet, NetworkRegistry.TargetPoint point) {
         if (packet == null || point == null)
             throw new IllegalArgumentException();
-        channel.send(PacketDistributor.NEAR.with(() -> point), packet);
+        channel.sendToAllAround(packet, point);
     }
 
-    public <T extends NetworkPacket> void sendToDimension(T packet, RegistryKey<World> dimension) {
-        if (packet == null || dimension == null)
+    public <T extends NetworkPacket> void sendToDimension(T packet, int dimension) {
+        if (packet == null)
             throw new IllegalArgumentException();
-        channel.send(PacketDistributor.DIMENSION.with(() -> dimension), packet);
+        channel.sendToDimension(packet, dimension);
     }
 
     public <T extends NetworkPacket> void sendToServer(T packet) {
         if (packet == null)
             throw new IllegalArgumentException();
-        channel.send(PacketDistributor.SERVER.noArg(), packet);
+        channel.sendToServer(packet);
     }
 
-    public interface NetworkPacket {
+    public interface NetworkPacket extends IMessage {
+        void handlePacketClient(MessageContext context);
 
-        void handlePacketClient(NetworkEvent.Context context);
-
-        void handlePacketServer(NetworkEvent.Context context);
-
-        void readFromBuffer(PacketBuffer buffer);
-
-        void writeToBuffer(PacketBuffer buffer);
+        void handlePacketServer(MessageContext context);
     }
 }

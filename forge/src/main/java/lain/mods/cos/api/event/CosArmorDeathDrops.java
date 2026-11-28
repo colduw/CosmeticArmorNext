@@ -1,10 +1,10 @@
 package lain.mods.cos.api.event;
 
 import lain.mods.cos.api.inventory.CAStacksBase;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.Cancelable;
-import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.fml.common.eventhandler.Cancelable;
+import net.minecraftforge.fml.common.eventhandler.Event;
 
 /**
  * This event is fired whenever a player dies and the associated CAStacks is about to be dropped. <br>
@@ -22,10 +22,10 @@ import net.minecraftforge.eventbus.api.Event;
  */
 @Cancelable
 public class CosArmorDeathDrops extends Event {
-    private final PlayerEntity player;
+    private final EntityPlayer player;
     private final CAStacksBase stacks;
 
-    public CosArmorDeathDrops(PlayerEntity player, CAStacksBase stacks) {
+    public CosArmorDeathDrops(EntityPlayer player, CAStacksBase stacks) {
         this.player = player;
         this.stacks = stacks;
     }
@@ -34,7 +34,7 @@ public class CosArmorDeathDrops extends Event {
         return stacks;
     }
 
-    public PlayerEntity getEntityPlayer() {
+    public EntityPlayer getEntityPlayer() {
         return player;
     }
 }

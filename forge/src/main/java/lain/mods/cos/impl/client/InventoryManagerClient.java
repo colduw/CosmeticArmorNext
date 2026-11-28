@@ -4,15 +4,18 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lain.mods.cos.impl.InventoryManager;
+import lain.mods.cos.impl.client.gui.GuiCosArmorInventory;
 import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.PacketBuffer;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
+import javax.annotation.Nullable;
 import java.util.UUID;
 
 public class InventoryManagerClient extends InventoryManager {
@@ -23,10 +26,10 @@ public class InventoryManagerClient extends InventoryManager {
         }
     });
 
+    @Nullable
     @Override
-    public ContainerCosArmor createContainerClient(int windowId, PlayerInventory invPlayer, PacketBuffer extraData) {
-        PlayerEntity player = Minecraft.getInstance().player;
-        return new ContainerCosArmor(invPlayer, getCosArmorInventoryClient(player.getUUID()), player, windowId);
+    public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
+        return new GuiCosArmorInventory(new ContainerCosArmor(player.inventory, getCosArmorInventoryClient(player.getUniqueID()), player));
     }
 
     @Override
@@ -36,13 +39,8 @@ public class InventoryManagerClient extends InventoryManager {
         return ClientCache.getUnchecked(uuid);
     }
 
-    private void handleLoggedOut(ClientPlayerNetworkEvent.LoggedOutEvent event) {
+    @SubscribeEvent
+    public void handleLoggedOut(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
         ClientCache.invalidateAll();
     }
-
-    @Override
-    public void registerEventsClient() {
-        MinecraftForge.EVENT_BUS.addListener(this::handleLoggedOut);
-    }
-
 }
