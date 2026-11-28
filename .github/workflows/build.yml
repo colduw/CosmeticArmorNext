@@ -26,6 +26,15 @@ on:
           - 26.1
           - 26.2
           - 26.3
+      jdkver:
+        description: "JDK Version"
+        type: choice
+        required: true
+        options:
+          - 8
+          - 17
+          - 21
+          - 25
       neoforge:
         description: "Build NeoForge"
         type: boolean
@@ -54,11 +63,7 @@ jobs:
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
-        java-version: |
-          8
-          17
-          21
-          25
+        java-version: ${{ inputs.jdkver }}
         distribution: 'temurin'
 
     - name: Setup Gradle
