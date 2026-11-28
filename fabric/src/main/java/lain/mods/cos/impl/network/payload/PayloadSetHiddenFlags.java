@@ -1,16 +1,13 @@
 package lain.mods.cos.impl.network.payload;
 
 import lain.mods.cos.init.ModConstants;
+import net.fabricmc.fabric.api.networking.v1.FabricPacket;
+import net.fabricmc.fabric.api.networking.v1.PacketType;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-public record PayloadSetHiddenFlags(String modid, String identifier, boolean hidden) implements CustomPacketPayload {
-
-    public static final Type<PayloadSetHiddenFlags> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "set_flag"));
-
-    public static final StreamCodec<FriendlyByteBuf, PayloadSetHiddenFlags> STREAM_CODEC = StreamCodec.of(PayloadSetHiddenFlags::encode, PayloadSetHiddenFlags::decode);
+public record PayloadSetHiddenFlags(String modid, String identifier, boolean hidden) implements FabricPacket {
+    public static final PacketType<PayloadSetHiddenFlags> TYPE = PacketType.create(new ResourceLocation(ModConstants.MODID, "set_flag"), PayloadSetHiddenFlags::decode);
 
     private static PayloadSetHiddenFlags decode(FriendlyByteBuf buffer) {
         return new PayloadSetHiddenFlags(
@@ -20,15 +17,15 @@ public record PayloadSetHiddenFlags(String modid, String identifier, boolean hid
         );
     }
 
-    private static void encode(FriendlyByteBuf buffer, PayloadSetHiddenFlags payload) {
-        buffer.writeUtf(payload.modid(), Short.MAX_VALUE);
-        buffer.writeUtf(payload.identifier(), Short.MAX_VALUE);
-        buffer.writeBoolean(payload.hidden());
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeUtf(this.modid(), Short.MAX_VALUE);
+        buf.writeUtf(this.identifier(), Short.MAX_VALUE);
+        buf.writeBoolean(this.hidden());
     }
 
     @Override
-    public Type<PayloadSetHiddenFlags> type() {
+    public PacketType<?> getType() {
         return TYPE;
     }
-
 }

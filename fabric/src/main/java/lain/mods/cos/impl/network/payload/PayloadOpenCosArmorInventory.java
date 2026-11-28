@@ -1,27 +1,23 @@
 package lain.mods.cos.impl.network.payload;
 
 import lain.mods.cos.init.ModConstants;
+import net.fabricmc.fabric.api.networking.v1.FabricPacket;
+import net.fabricmc.fabric.api.networking.v1.PacketType;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-public record PayloadOpenCosArmorInventory() implements CustomPacketPayload {
-
-    public static final Type<PayloadOpenCosArmorInventory> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "open_cosarmor_inv"));
-
-    public static final StreamCodec<FriendlyByteBuf, PayloadOpenCosArmorInventory> STREAM_CODEC = StreamCodec.of(PayloadOpenCosArmorInventory::encode, PayloadOpenCosArmorInventory::decode);
+public record PayloadOpenCosArmorInventory() implements FabricPacket {
+    public static final PacketType<PayloadOpenCosArmorInventory> TYPE = PacketType.create(new ResourceLocation(ModConstants.MODID, "open_cosarmor_inv"), PayloadOpenCosArmorInventory::decode);
 
     private static PayloadOpenCosArmorInventory decode(FriendlyByteBuf buffer) {
         return new PayloadOpenCosArmorInventory();
     }
 
-    private static void encode(FriendlyByteBuf buffer, PayloadOpenCosArmorInventory payload) {
-    }
+    @Override
+    public void write(FriendlyByteBuf buf) {}
 
     @Override
-    public Type<PayloadOpenCosArmorInventory> type() {
+    public PacketType<?> getType() {
         return TYPE;
     }
-
 }

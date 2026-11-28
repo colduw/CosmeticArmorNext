@@ -17,20 +17,20 @@ import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 
 public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<ContainerCosArmor> implements RecipeUpdateListener {
-    public static final ResourceLocation INVENTORY = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/container/inventory.png");
-    public static final ResourceLocation SLOT = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/sprites/container/slot.png");
+    public static final ResourceLocation INVENTORY = new ResourceLocation("minecraft", "textures/gui/container/inventory.png");
+    public static final ResourceLocation SLOT = new ResourceLocation(ModConstants.MODID, "textures/gui/sprites/container/slot.png");
+    public static final ResourceLocation RECIPE_BUTTON_TEXTURE = new ResourceLocation("minecraft", "textures/gui/recipe_button.png");
 
-    public static final ResourceLocation COSARMOR_BUTTON = ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "textures/gui/cosarmor_button.png");
-    public static final ResourceLocation COSARMOR_BUTTON_BLANK = ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "textures/gui/cosarmor_button_blank.png");
+    public static final ResourceLocation COSARMOR_BUTTON = new ResourceLocation(ModConstants.MODID, "textures/gui/cosarmor_button.png");
+    public static final ResourceLocation COSARMOR_BUTTON_BLANK = new ResourceLocation(ModConstants.MODID, "textures/gui/cosarmor_button_blank.png");
 
-    public static final ResourceLocation COSARMOR_TOGGLE_BUTTON = ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "textures/gui/cosarmor_toggle_button.png");
-    public static final ResourceLocation COSARMOR_TOGGLE_BUTTON_BLANK = ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "textures/gui/cosarmor_toggle_button_blank.png");
+    public static final ResourceLocation COSARMOR_TOGGLE_BUTTON = new ResourceLocation(ModConstants.MODID, "textures/gui/cosarmor_toggle_button.png");
+    public static final ResourceLocation COSARMOR_TOGGLE_BUTTON_BLANK = new ResourceLocation(ModConstants.MODID, "textures/gui/cosarmor_toggle_button_blank.png");
 
     private final RecipeBookComponent recipeBook = new RecipeBookComponent() {
         @Override
@@ -60,13 +60,14 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, titleLabelX, titleLabelY, FastColor.ARGB32.opaque(ModConfigs.CosArmorCraftingTextColor.get()), false);
+        graphics.drawString(font, title, titleLabelX, titleLabelY, ModConfigs.CosArmorCraftingTextColor.get() | 0xFF000000, false);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        renderBackground(graphics);
         if (recipeBook.isVisible() && widthTooNarrow) {
-            renderBackground(graphics, mouseX, mouseY, partialTicks);
+            renderBackground(graphics);
             recipeBook.render(graphics, mouseX, mouseY, partialTicks);
         } else {
             super.render(graphics, mouseX, mouseY, partialTicks);
@@ -93,7 +94,8 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
             oldMouseY = (float) mouseY;
             useMousePos = false;
         }
-        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, i + 26, j + 8, i + 75, j + 78, 30, 0.0625F, oldMouseX, oldMouseY, minecraft.player);
+
+        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, i + 51, j + 75, 30, (float) (i + 51) - oldMouseX, (float) (j + 75 - 50) - oldMouseY, minecraft.player);
     }
 
     @Override
@@ -131,7 +133,7 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
         setInitialFocus(recipeBook);
 
         if (!ModConfigs.CosArmorDisableRecipeBook.get()) {
-            addRenderableWidget(new ImageButton(leftPos + 76, topPos + 27, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+            addRenderableWidget(new ImageButton(leftPos + 76, topPos + 27, 20, 18, 0, 0, 19, RECIPE_BUTTON_TEXTURE, button -> {
                 recipeBook.toggleVisibility();
                 leftPos = recipeBook.updateScreenPosition(width, imageWidth);
                 button.setPosition(leftPos + 76, topPos + 27);

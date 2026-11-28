@@ -15,7 +15,7 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 
 public class FabricCosmeticArmorReworked implements ModInitializer {
-    public static final MenuType<ContainerCosArmor> typeContainerCosArmor = Registry.register(BuiltInRegistries.MENU, ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "inventorycosarmor"), new MenuType<>(ModObjects.invMan::createContainerClient, FeatureFlags.VANILLA_SET));
+    public static final MenuType<ContainerCosArmor> typeContainerCosArmor = Registry.register(BuiltInRegistries.MENU, new ResourceLocation(ModConstants.MODID, "inventorycosarmor"), new MenuType<>(ModObjects.invMan::createContainerClient, FeatureFlags.VANILLA_SET));
 
     @Override
     public void onInitialize() {

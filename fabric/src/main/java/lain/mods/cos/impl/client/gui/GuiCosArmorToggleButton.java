@@ -21,20 +21,20 @@ public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
                 graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
 
                 if (state == 0) {
-                    graphics.fill(getX() + 1, getY() + 1, getX() + 4, getY() + 4, FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleStyle_Inactive.get()));
+                    graphics.fill(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleStyle_Inactive.get() | 0xFF000000);
                     graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 } else {
-                    graphics.fill(getX() + 1, getY() + 1, getX() + 4, getY() + 4, FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleStyle_Active.get()));
+                    graphics.fill(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleStyle_Active.get() | 0xFF000000);
                     graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 }
             }
 
             case GRADIENT -> {
                 if (state == 0) {
-                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleInactiveGradientStart.get()), FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleInactiveGradientEnd.get()));
+                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleInactiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorToggleInactiveGradientEnd.get() | 0xFF000000);
                     graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 } else {
-                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleActiveGradientStart.get()), FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleActiveGradientEnd.get()));
+                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleActiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorToggleActiveGradientEnd.get() | 0xFF000000);
                     graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 }
             }

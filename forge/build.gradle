@@ -3,6 +3,7 @@ plugins {
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
     id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+    id 'org.spongepowered.mixin' version '0.7+'
 }
 
 version = mod_version
@@ -12,13 +13,17 @@ base {
     archivesName = gradle_build_mod_id + "-forge"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 minecraft {
     mappings channel: mappings_channel, version: mappings_mc_version
-    reobf = false
 
     accessTransformer = file("src/main/resources/META-INF/accesstransformer.cfg")
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}-mixins.json"
 }
 
 sourceSets.main.resources {
@@ -26,8 +31,22 @@ sourceSets.main.resources {
     srcDir '../common/src/main/resources'
 }
 
+repositories {
+    maven {
+        url = "https://cursemaven.com"
+
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+}
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+
+    implementation fg.deobf("curse.maven:corpse-316582:${corpse_version}")
+    implementation fg.deobf("curse.maven:gravestone-238551:${gravestone_version}")
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -69,6 +88,8 @@ tasks.named('jar', Jar).configure {
                 'MixinConfigs'          : "${mod_id}-mixins.json"
         ])
     }
+
+    finalizedBy 'reobfJar'
 }
 
 tasks.register('apiZip', Jar) {
@@ -128,7 +149,7 @@ publishMods {
         accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
         projectId = "${curseforge_id}"
         minecraftVersionList("${curseforge_version_list}")
-        javaVersions.add(JavaVersion.VERSION_21)
+        javaVersions.add(JavaVersion.VERSION_17)
         client = true
         server = true
     }

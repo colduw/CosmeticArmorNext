@@ -3,6 +3,7 @@ package lain.mods.cos.impl;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.google.common.collect.Iterables;
 import com.mojang.brigadier.CommandDispatcher;
 import lain.mods.cos.api.event.CosArmorDeathDrops;
 import lain.mods.cos.impl.inventory.ContainerCosArmor;
@@ -13,6 +14,8 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.PacketSender;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandBuildContext;
@@ -25,7 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,6 +42,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Random;
 import java.util.UUID;
 
@@ -172,25 +176,22 @@ public class InventoryManager {
         }
     }
 
-    private void handlePlayerLoggedIn(ServerPlayer event) {
-        CommonCache.invalidate(event.getUUID());
-        getCosArmorInventory(event.getUUID());
+    private void handlePlayerLoggedIn(ServerGamePacketListenerImpl impl, PacketSender sender, MinecraftServer server) {
+        ServerPlayer player = impl.getPlayer();
+        CommonCache.invalidate(player.getUUID());
+        getCosArmorInventory(player.getUUID());
 
-        if (event instanceof ServerPlayer player) {
-            for (ServerPlayer other : server.getPlayerList().getPlayers()) {
-                if (other == player)
-                    continue;
-                UUID uuid = other.getUUID();
-                InventoryCosArmor inv = getCosArmorInventory(uuid);
-                for (int i = 0; i < inv.getSlots(); i++)
-                    ServerPlayNetworking.send(player, new PayloadSyncCosArmor(uuid, inv, i));
-                inv.forEachHidden((modid, identifier) -> ServerPlayNetworking.send(player, new PayloadSyncHiddenFlags(uuid, inv, modid, identifier)));
-            }
+        for (ServerPlayer other : Iterables.concat(server.getPlayerList().getPlayers(), Collections.singletonList(player))) {
+            UUID uuid = other.getUUID();
+            InventoryCosArmor inv = getCosArmorInventory(uuid);
+            for (int i = 0; i < inv.getSlots(); i++)
+                ServerPlayNetworking.send(player, new PayloadSyncCosArmor(uuid, inv, i));
+            inv.forEachHidden((modid, identifier) -> ServerPlayNetworking.send(player, new PayloadSyncHiddenFlags(uuid, inv, modid, identifier)));
         }
     }
 
-    private void handlePlayerLoggedOut(ServerPlayer event) {
-        UUID uuid = event.getUUID();
+    private void handlePlayerLoggedOut(ServerGamePacketListenerImpl impl, MinecraftServer server) {
+        UUID uuid = impl.player.getUUID();
         InventoryCosArmor inv = CommonCache.getIfPresent(uuid);
         if (inv != null) {
             saveInventory(uuid, inv);
@@ -239,7 +240,7 @@ public class InventoryManager {
         }
     }
 
-    private void handleSaveToFile(MinecraftServer server, boolean flush, boolean force) {
+    public void handleSaveToFile(MinecraftServer server, boolean flush, boolean force) {
         CommonCache.asMap().forEach(this::saveInventory);
     }
 
@@ -256,9 +257,9 @@ public class InventoryManager {
         try {
             File file = getDataFile(uuid);
             if (file.exists()) {
-                CompoundTag fileData = NbtIo.read(file.toPath());
+                CompoundTag fileData = NbtIo.read(file);
                 if (fileData != null) {
-                    inventory.deserialize(server.registryAccess(), fileData);
+                    inventory.deserialize(fileData);
                 }
             }
         } catch (Throwable t) {
@@ -286,9 +287,8 @@ public class InventoryManager {
         ServerLifecycleEvents.SERVER_STARTING.register(this::serverStarting);
         ServerLifecycleEvents.SERVER_STOPPED.register(this::serverStopped);
         ServerLivingEntityEvents.AFTER_DEATH.register(this::handlePlayerDrops);
-        ServerPlayerEvents.JOIN.register(this::handlePlayerLoggedIn);
-        ServerPlayerEvents.LEAVE.register(this::handlePlayerLoggedOut);
-        ServerLifecycleEvents.AFTER_SAVE.register(this::handleSaveToFile);
+        ServerPlayConnectionEvents.JOIN.register(this::handlePlayerLoggedIn);
+        ServerPlayConnectionEvents.DISCONNECT.register(this::handlePlayerLoggedOut);
         CommandRegistrationCallback.EVENT.register(this::handleRegisterCommands);
         ServerLifecycleEvents.SERVER_STOPPING.register(this::handleServerStopping);
     }
@@ -302,7 +302,7 @@ public class InventoryManager {
             return;
         }
         try {
-            NbtIo.write(inventory.serialize(server.registryAccess()), getDataFile(uuid).toPath());
+            NbtIo.write(inventory.serialize(), getDataFile(uuid));
         } catch (Throwable t) {
             ModObjects.logger.fatal("Failed to save CosmeticArmor data", t);
         }

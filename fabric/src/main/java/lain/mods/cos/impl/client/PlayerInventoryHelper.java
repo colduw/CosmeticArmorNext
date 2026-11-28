@@ -17,9 +17,8 @@ public class PlayerInventoryHelper {
 
     public static OptionalInt getPlayerEquipmentSlotIndex(EquipmentSlot equipmentSlot) {
         return switch (equipmentSlot.getType()) {
-            case EquipmentSlot.Type.HUMANOID_ARMOR -> OptionalInt.of(Inventory.INVENTORY_SIZE + equipmentSlot.getIndex());
-            case EquipmentSlot.Type.HAND -> OptionalInt.of(Inventory.SLOT_OFFHAND);
-            default -> OptionalInt.empty();
+            case ARMOR -> OptionalInt.of(Inventory.INVENTORY_SIZE + equipmentSlot.getIndex());
+            case HAND -> OptionalInt.of(Inventory.SLOT_OFFHAND);
         };
     }
 

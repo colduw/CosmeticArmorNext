@@ -47,7 +47,7 @@ public class UpdateCheck {
         String respStr = httpReq(updateJsonUrlValue.getAsString(), modid, modVersion, mcVersion);
         JsonObject resp = JsonParser.parseString(respStr).getAsJsonObject();
         JsonObject promos = resp.getAsJsonObject("promos");
-        if (promos.isEmpty()) {
+        if (promos == null) {
             throw new IllegalStateException("Could not find version promos for mod " + modid);
         }
 

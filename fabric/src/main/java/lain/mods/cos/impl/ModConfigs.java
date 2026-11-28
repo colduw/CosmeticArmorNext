@@ -1,14 +1,14 @@
 package lain.mods.cos.impl;
 
-import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
+import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
 import lain.mods.cos.impl.client.ButtonStyles;
 import lain.mods.cos.impl.client.ToggleStyles;
 import lain.mods.cos.init.ModConstants;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
-import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
-import net.neoforged.neoforge.common.ModConfigSpec.EnumValue;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec.IntValue;
+import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
+import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
+import net.minecraftforge.fml.config.ModConfig;
 
 public class ModConfigs {
     public static BooleanValue CosArmorGuiButton_Hidden;
@@ -50,7 +50,7 @@ public class ModConfigs {
     public static BooleanValue CosArmorDisableUpdateChecks;
 
     public static void registerConfigs() {
-        NeoForgeConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.CLIENT, new ModConfigSpec.Builder() {
+        ForgeConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.CLIENT, new ForgeConfigSpec.Builder() {
             {
                 comment("These settings only affects client").push("Client");
                 CosArmorGuiButton_Hidden = comment("Whether or not to hide the button for opening Cosmetic Armor Inventory")
@@ -139,7 +139,7 @@ public class ModConfigs {
                 pop();
             }
         }.build());
-        NeoForgeConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.COMMON, new ModConfigSpec.Builder() {
+        ForgeConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.COMMON, new ForgeConfigSpec.Builder() {
             {
                 comment("These settings affects both server and client").push("Common");
                 CosArmorKeepThroughDeath = comment("Whether or not to keep items in cosmetic armor slots in the event of player death")

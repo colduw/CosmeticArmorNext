@@ -2,16 +2,16 @@ package lain.mods.cos.impl;
 
 import lain.mods.cos.impl.client.ButtonStyles;
 import lain.mods.cos.impl.client.ToggleStyles;
+import lain.mods.cos.init.ModConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.layouts.Layout;
-import net.minecraft.client.gui.layouts.LayoutElement;
-import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.layouts.SpacerElement;
+import net.minecraft.client.gui.layouts.*;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -24,10 +24,12 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
+import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -69,9 +71,10 @@ public class ModConfigs {
     public static BooleanValue CosArmorDisableRecipeBook;
     public static BooleanValue CosArmorDisableCosHatCommand;
     public static BooleanValue CosArmorDisableUpdateChecks;
+    public static BooleanValue CosArmorDisableGraveStoneCorpseCompat;
 
-    public static void registerConfigs(FMLJavaModLoadingContext context) {
-        context.registerConfig(ModConfig.Type.CLIENT, new ForgeConfigSpec.Builder() {
+    public static void registerConfigs() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, new ForgeConfigSpec.Builder() {
             {
                 comment("These settings only affects client").push("Client");
                 CosArmorGuiButton_Hidden = comment("Whether or not to hide the button for opening Cosmetic Armor Inventory")
@@ -160,7 +163,7 @@ public class ModConfigs {
                 pop();
             }
         }.build());
-        context.registerConfig(ModConfig.Type.COMMON, new ForgeConfigSpec.Builder() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, new ForgeConfigSpec.Builder() {
             {
                 comment("These settings affects both server and client").push("Common");
                 CosArmorKeepThroughDeath = comment("Whether or not to keep items in cosmetic armor slots in the event of player death")
@@ -172,13 +175,16 @@ public class ModConfigs {
                 CosArmorDisableCosHatCommand = comment("Whether or not to disable the /coshat command")
                         .translation("cos.config.CosArmorDisableCosHatCommand")
                         .define("CosArmorDisableCosHatCommand", false);
+                CosArmorDisableGraveStoneCorpseCompat = comment("Whether or not to disable GraveStones / Corpse compatibility")
+                        .translation("cos.config.CosArmorDisableGraveStoneCorpseCompat")
+                        .define("CosArmorDisableGraveStoneCorpseCompat", false);
                 pop();
             }
         }.build());
     }
 
-    public static void registerConfigScreen(FMLJavaModLoadingContext modLoadingContext) {
-        modLoadingContext.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory(ConfigMenu::new));
+    public static void registerConfigScreen() {
+        ConfigMenu.register();
     }
 
     // my hope is that whoever sees this config menu will immediately want to switch to the fabric
@@ -190,24 +196,23 @@ public class ModConfigs {
             this.parent = parent;
         }
 
+        public static void register() {
+            ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory(((minecraft, screen) -> new ConfigMenu(screen))));
+        }
+
         @Override
         protected void init() {
-            LinearLayout clientLayout = LinearLayout.vertical();
+            GridLayout.RowHelper clientLayout = new GridLayout().createRowHelper(1);
 
             int maxWidth = (this.width / 2) - 20;
 
             // CosArmorGuiButton_Hidden
-            Checkbox CosArmorGuiButtonHidden = Checkbox.builder(Component.translatable("cos.config.CosArmorGuiButton_Hidden"), this.font)
-                    .selected(CosArmorGuiButton_Hidden.get())
-                    .onValueChange((btn, value) -> CosArmorGuiButton_Hidden.set(value))
-                    .tooltip(Tooltip.create(Component.translatable("cos.config.CosArmorGuiButton_Hidden.tooltip")))
-                    .maxWidth(maxWidth - 40)
-                    .build();
+            Checkbox CosArmorGuiButtonHidden = createCheckbox(CosArmorGuiButton_Hidden, "cos.config.CosArmorGuiButton_Hidden", maxWidth);
             clientLayout.addChild(SpacerElement.height(15));
             clientLayout.addChild(CosArmorGuiButtonHidden);
 
             // CosArmorGuiButton_Left
-            EditBox CosArmorGuiButtonLeft = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorGuiButton_Left"));
+            EditBox CosArmorGuiButtonLeft = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorGuiButton_Left"));
             CosArmorGuiButtonLeft.setValue(CosArmorGuiButton_Left.get().toString());
             CosArmorGuiButtonLeft.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorGuiButton_Left.tooltip")));
             CosArmorGuiButtonLeft.setResponder(s -> {
@@ -222,7 +227,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorGuiButtonLeft);
 
             // CosArmorGuiButton_Top
-            EditBox CosArmorGuiButtonTop = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorGuiButton_Top"));
+            EditBox CosArmorGuiButtonTop = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorGuiButton_Top"));
             CosArmorGuiButtonTop.setValue(CosArmorGuiButton_Top.get().toString());
             CosArmorGuiButtonTop.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorGuiButton_Top.tooltip")));
             CosArmorGuiButtonTop.setResponder(s -> {
@@ -237,17 +242,12 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorGuiButtonTop);
 
             // CosArmorToggleButton_Hidden
-            Checkbox CosArmorToggleButtonHidden = Checkbox.builder(Component.translatable("cos.config.CosArmorToggleButton_Hidden"), this.font)
-                    .selected(CosArmorToggleButton_Hidden.get())
-                    .onValueChange((btn, value) -> CosArmorToggleButton_Hidden.set(value))
-                    .tooltip(Tooltip.create(Component.translatable("cos.config.CosArmorToggleButton_Hidden.tooltip")))
-                    .maxWidth(maxWidth - 40)
-                    .build();
+            Checkbox CosArmorToggleButtonHidden = createCheckbox(CosArmorToggleButton_Hidden, "cos.config.CosArmorToggleButton_Hidden", maxWidth);
             clientLayout.addChild(SpacerElement.height(15));
             clientLayout.addChild(CosArmorToggleButtonHidden);
 
             // CosArmorToggleButton_Left
-            EditBox CosArmorToggleButtonLeft = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorToggleButton_Left"));
+            EditBox CosArmorToggleButtonLeft = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorToggleButton_Left"));
             CosArmorToggleButtonLeft.setValue(CosArmorToggleButton_Left.get().toString());
             CosArmorToggleButtonLeft.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorToggleButton_Left.tooltip")));
             CosArmorToggleButtonLeft.setResponder(s -> {
@@ -262,7 +262,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorToggleButtonLeft);
 
             // CosArmorToggleButton_Top
-            EditBox CosArmorToggleButtonTop = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorToggleButton_Top"));
+            EditBox CosArmorToggleButtonTop = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorToggleButton_Top"));
             CosArmorToggleButtonTop.setValue(CosArmorToggleButton_Top.get().toString());
             CosArmorToggleButtonTop.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorToggleButton_Top.tooltip")));
             CosArmorToggleButtonTop.setResponder(s -> {
@@ -277,17 +277,12 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorToggleButtonTop);
 
             // CosArmorCreativeGuiButton_Hidden
-            Checkbox CosArmorCreativeGuiButtonHidden = Checkbox.builder(Component.translatable("cos.config.CosArmorCreativeGuiButton_Hidden"), this.font)
-                    .selected(CosArmorCreativeGuiButton_Hidden.get())
-                    .onValueChange((btn, value) -> CosArmorCreativeGuiButton_Hidden.set(value))
-                    .tooltip(Tooltip.create(Component.translatable("cos.config.CosArmorCreativeGuiButton_Hidden.tooltip")))
-                    .maxWidth(maxWidth - 40)
-                    .build();
+            Checkbox CosArmorCreativeGuiButtonHidden = createCheckbox(CosArmorCreativeGuiButton_Hidden,"cos.config.CosArmorCreativeGuiButton_Hidden", maxWidth);
             clientLayout.addChild(SpacerElement.height(15));
             clientLayout.addChild(CosArmorCreativeGuiButtonHidden);
 
             // CosArmorCreativeGuiButton_Left
-            EditBox CosArmorCreativeGuiButtonLeft = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorCreativeGuiButton_Left"));
+            EditBox CosArmorCreativeGuiButtonLeft = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorCreativeGuiButton_Left"));
             CosArmorCreativeGuiButtonLeft.setValue(CosArmorCreativeGuiButton_Left.get().toString());
             CosArmorCreativeGuiButtonLeft.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorCreativeGuiButton_Left.tooltip")));
             CosArmorCreativeGuiButtonLeft.setResponder(s -> {
@@ -302,7 +297,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorCreativeGuiButtonLeft);
 
             // CosArmorCreativeGuiButton_Top
-            EditBox CosArmorCreativeGuiButtonTop = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorCreativeGuiButton_Top"));
+            EditBox CosArmorCreativeGuiButtonTop = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorCreativeGuiButton_Top"));
             CosArmorCreativeGuiButtonTop.setValue(CosArmorCreativeGuiButton_Top.get().toString());
             CosArmorCreativeGuiButtonTop.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorCreativeGuiButton_Top.tooltip")));
             CosArmorCreativeGuiButtonTop.setResponder(s -> {
@@ -317,7 +312,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorCreativeGuiButtonTop);
 
             // CosArmorTextColor
-            EditBox CosArmorTextColorButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorTextColor"));
+            EditBox CosArmorTextColorButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorTextColor"));
             CosArmorTextColorButton.setValue(CosArmorTextColor.get().toString());
             CosArmorTextColorButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorTextColor.tooltip")));
             CosArmorTextColorButton.setResponder(s -> {
@@ -332,7 +327,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorTextColorButton);
 
             // CosArmorCraftingTextColor
-            EditBox CosArmorCraftingTextColorButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorCraftingTextColor"));
+            EditBox CosArmorCraftingTextColorButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorCraftingTextColor"));
             CosArmorCraftingTextColorButton.setValue(CosArmorCraftingTextColor.get().toString());
             CosArmorCraftingTextColorButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorCraftingTextColor.tooltip")));
             CosArmorCraftingTextColorButton.setResponder(s -> {
@@ -347,12 +342,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorCraftingTextColorButton);
 
             // CosArmorDisableUpdateChecks
-            Checkbox CosArmorDisableUpdateChecksBox = Checkbox.builder(Component.translatable("cos.config.CosArmorDisableUpdateChecks"), this.font)
-                    .selected(CosArmorDisableUpdateChecks.get())
-                    .onValueChange((btn, value) -> CosArmorDisableUpdateChecks.set(value))
-                    .tooltip(Tooltip.create(Component.translatable("cos.config.CosArmorDisableUpdateChecks.tooltip")))
-                    .maxWidth(maxWidth - 40)
-                    .build();
+            Checkbox CosArmorDisableUpdateChecksBox = createCheckbox(CosArmorDisableUpdateChecks, "cos.config.CosArmorDisableUpdateChecks", maxWidth);
             clientLayout.addChild(SpacerElement.height(15));
             clientLayout.addChild(CosArmorDisableUpdateChecksBox);
 
@@ -364,47 +354,37 @@ public class ModConfigs {
             clientLayout.addChild(goToButtonStylingMenu);
 
             /// COMMON
-            LinearLayout commonLayout = LinearLayout.vertical();
+            GridLayout.RowHelper commonLayout = new GridLayout().createRowHelper(1);
 
             // CosArmorKeepThroughDeath
-            Checkbox CosArmorKeepThroughDeathButton = Checkbox.builder(Component.translatable("cos.config.CosArmorKeepThroughDeath"), this.font)
-                    .selected(CosArmorKeepThroughDeath.get())
-                    .onValueChange((btn, value) -> CosArmorKeepThroughDeath.set(value))
-                    .tooltip(Tooltip.create(Component.translatable("cos.config.CosArmorKeepThroughDeath.tooltip")))
-                    .maxWidth(maxWidth - 40)
-                    .build();
+            Checkbox CosArmorKeepThroughDeathButton = createCheckbox(CosArmorKeepThroughDeath, "cos.config.CosArmorKeepThroughDeath", maxWidth);
             commonLayout.addChild(SpacerElement.height(15));
             commonLayout.addChild(CosArmorKeepThroughDeathButton);
 
             // CosArmorDisableRecipeBook
-            Checkbox CosArmorDisableRecipeBookButton = Checkbox.builder(Component.translatable("cos.config.CosArmorDisableRecipeBook"), this.font)
-                    .selected(CosArmorDisableRecipeBook.get())
-                    .onValueChange((btn, value) -> CosArmorDisableRecipeBook.set(value))
-                    .tooltip(Tooltip.create(Component.translatable("cos.config.CosArmorDisableRecipeBook.tooltip")))
-                    .maxWidth(maxWidth - 40)
-                    .build();
+            Checkbox CosArmorDisableRecipeBookButton = createCheckbox(CosArmorDisableRecipeBook, "cos.config.CosArmorDisableRecipeBook", maxWidth);
             commonLayout.addChild(SpacerElement.height(15));
             commonLayout.addChild(CosArmorDisableRecipeBookButton);
 
             // CosArmorDisableCosHatCommand
-            Checkbox CosArmorDisableCosHatCommandButton = Checkbox.builder(Component.translatable("cos.config.CosArmorDisableCosHatCommand"), this.font)
-                    .selected(CosArmorDisableCosHatCommand.get())
-                    .onValueChange((btn, value) -> CosArmorDisableCosHatCommand.set(value))
-                    .tooltip(Tooltip.create(Component.translatable("cos.config.CosArmorDisableCosHatCommand.tooltip")))
-                    .maxWidth(maxWidth - 40)
-                    .build();
+            Checkbox CosArmorDisableCosHatCommandButton = createCheckbox(CosArmorDisableCosHatCommand, "cos.config.CosArmorDisableCosHatCommand", maxWidth);
             commonLayout.addChild(SpacerElement.height(15));
             commonLayout.addChild(CosArmorDisableCosHatCommandButton);
 
+            // CosArmorDisableGraveStoneCorpseCompat
+            Checkbox CosArmorDisableGraveStoneCorpseCompatButton = createCheckbox(CosArmorDisableGraveStoneCorpseCompat, "cos.config.CosArmorDisableGraveStoneCorpseCompat", maxWidth);
+            commonLayout.addChild(SpacerElement.height(15));
+            commonLayout.addChild(CosArmorDisableGraveStoneCorpseCompatButton);
+
             /// CLIENT
-            ScrollableLayout clientScroll = new ScrollableLayout(this.minecraft, clientLayout, 100);
+            ScrollableLayout clientScroll = new ScrollableLayout(this.minecraft, clientLayout.getGrid(), 100);
             clientScroll.setMaxHeight(this.height - 50);
             clientScroll.setPosition(20, 20);
             clientScroll.arrangeElements();
             clientScroll.visitWidgets(this::addRenderableWidget);
 
             /// COMMON
-            ScrollableLayout commonScroll = new ScrollableLayout(this.minecraft, commonLayout, 100);
+            ScrollableLayout commonScroll = new ScrollableLayout(this.minecraft, commonLayout.getGrid(), 100);
             commonScroll.setMinWidth((this.width / 2) - 100);
             commonScroll.setMaxHeight(this.height - 50);
             commonScroll.setPosition((this.width / 2) + 20, 20);
@@ -416,6 +396,18 @@ public class ModConfigs {
                     .build();
 
             this.addRenderableWidget(backButton);
+        }
+
+        private @Nonnull Checkbox createCheckbox(BooleanValue value, String translationKey, int maxWidth) {
+            Checkbox thisCheckbox = new Checkbox(0, 0, maxWidth - 40, 20, Component.translatable(translationKey), value.get()) {
+                @Override
+                public void onPress() {
+                    super.onPress();
+                    value.set(selected());
+                }
+            };
+            thisCheckbox.setTooltip(Tooltip.create(Component.translatable(translationKey + ".tooltip")));
+            return thisCheckbox;
         }
 
         @Override
@@ -443,7 +435,7 @@ public class ModConfigs {
 
         @Override
         public void init() {
-            LinearLayout clientLayout = LinearLayout.vertical();
+            GridLayout.RowHelper clientLayout = new GridLayout().createRowHelper(1);
 
             int maxWidth = this.width / 2;
 
@@ -458,7 +450,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorToggleStyleButton);
 
             // CosArmorToggleStyle_Inactive
-            EditBox CosArmorToggleStyleInactiveButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorToggleStyle_Inactive"));
+            EditBox CosArmorToggleStyleInactiveButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorToggleStyle_Inactive"));
             CosArmorToggleStyleInactiveButton.setValue(CosArmorToggleStyle_Inactive.get().toString());
             CosArmorToggleStyleInactiveButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorToggleStyle_Inactive.tooltip")));
             CosArmorToggleStyleInactiveButton.setResponder(s -> {
@@ -473,7 +465,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorToggleStyleInactiveButton);
 
             // CosArmorToggleStyle_Active
-            EditBox CosArmorToggleStyleActiveButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorToggleStyle_Active"));
+            EditBox CosArmorToggleStyleActiveButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorToggleStyle_Active"));
             CosArmorToggleStyleActiveButton.setValue(CosArmorToggleStyle_Active.get().toString());
             CosArmorToggleStyleActiveButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorToggleStyle_Active.tooltip")));
             CosArmorToggleStyleActiveButton.setResponder(s -> {
@@ -498,7 +490,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorButtonStyleButton);
 
             // CosArmorButtonStyle_Inactive
-            EditBox CosArmorButtonStyleInactiveButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorButtonStyle_Inactive"));
+            EditBox CosArmorButtonStyleInactiveButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorButtonStyle_Inactive"));
             CosArmorButtonStyleInactiveButton.setValue(CosArmorButtonStyle_Inactive.get().toString());
             CosArmorButtonStyleInactiveButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorButtonStyle_Inactive.tooltip")));
             CosArmorButtonStyleInactiveButton.setResponder(s -> {
@@ -513,7 +505,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorButtonStyleInactiveButton);
 
             // CosArmorButtonStyle_Active
-            EditBox CosArmorButtonStyleActiveButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorButtonStyle_Active"));
+            EditBox CosArmorButtonStyleActiveButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorButtonStyle_Active"));
             CosArmorButtonStyleActiveButton.setValue(CosArmorButtonStyle_Active.get().toString());
             CosArmorButtonStyleActiveButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorButtonStyle_Active.tooltip")));
             CosArmorButtonStyleActiveButton.setResponder(s -> {
@@ -535,7 +527,7 @@ public class ModConfigs {
             clientLayout.addChild(goToButtonStylingMenu);
 
             /// CLIENT
-            ScrollableLayout clientScroll = new ScrollableLayout(this.minecraft, clientLayout, 100);
+            ScrollableLayout clientScroll = new ScrollableLayout(this.minecraft, clientLayout.getGrid(), 100);
             clientScroll.setMinWidth(maxWidth);
             clientScroll.setMaxHeight(this.height - 50);
             clientScroll.setPosition(this.width / 4, 20);
@@ -571,12 +563,12 @@ public class ModConfigs {
 
         @Override
         public void init() {
-            LinearLayout clientLayout = LinearLayout.vertical();
+            GridLayout.RowHelper clientLayout = new GridLayout().createRowHelper(1);
 
             int maxWidth = this.width / 2;
 
             // CosArmorButtonActiveGradientStart
-            EditBox CosArmorButtonActiveGradientStartButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorButtonActiveGradientStart"));
+            EditBox CosArmorButtonActiveGradientStartButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorButtonActiveGradientStart"));
             CosArmorButtonActiveGradientStartButton.setValue(CosArmorButtonActiveGradientStart.get().toString());
             CosArmorButtonActiveGradientStartButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorButtonActiveGradientStart.tooltip")));
             CosArmorButtonActiveGradientStartButton.setResponder(s -> {
@@ -591,7 +583,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorButtonActiveGradientStartButton);
 
             // CosArmorButtonActiveGradientEnd
-            EditBox CosArmorButtonActiveGradientEndButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorButtonActiveGradientEnd"));
+            EditBox CosArmorButtonActiveGradientEndButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorButtonActiveGradientEnd"));
             CosArmorButtonActiveGradientEndButton.setValue(CosArmorButtonActiveGradientEnd.get().toString());
             CosArmorButtonActiveGradientEndButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorButtonActiveGradientEnd.tooltip")));
             CosArmorButtonActiveGradientEndButton.setResponder(s -> {
@@ -606,7 +598,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorButtonActiveGradientEndButton);
 
             // CosArmorButtonInactiveGradientStart
-            EditBox CosArmorButtonInactiveGradientStartButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorButtonInactiveGradientStart"));
+            EditBox CosArmorButtonInactiveGradientStartButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorButtonInactiveGradientStart"));
             CosArmorButtonInactiveGradientStartButton.setValue(CosArmorButtonInactiveGradientStart.get().toString());
             CosArmorButtonInactiveGradientStartButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorButtonInactiveGradientStart.tooltip")));
             CosArmorButtonInactiveGradientStartButton.setResponder(s -> {
@@ -621,7 +613,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorButtonInactiveGradientStartButton);
 
             // CosArmorButtonInactiveGradientEnd
-            EditBox CosArmorButtonInactiveGradientEndButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorButtonInactiveGradientEnd"));
+            EditBox CosArmorButtonInactiveGradientEndButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorButtonInactiveGradientEnd"));
             CosArmorButtonInactiveGradientEndButton.setValue(CosArmorButtonInactiveGradientEnd.get().toString());
             CosArmorButtonInactiveGradientEndButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorButtonInactiveGradientEnd.tooltip")));
             CosArmorButtonInactiveGradientEndButton.setResponder(s -> {
@@ -636,7 +628,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorButtonInactiveGradientEndButton);
 
             // CosArmorToggleActiveGradientStart
-            EditBox CosArmorToggleActiveGradientStartButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorToggleActiveGradientStart"));
+            EditBox CosArmorToggleActiveGradientStartButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorToggleActiveGradientStart"));
             CosArmorToggleActiveGradientStartButton.setValue(CosArmorToggleActiveGradientStart.get().toString());
             CosArmorToggleActiveGradientStartButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorToggleActiveGradientStart.tooltip")));
             CosArmorToggleActiveGradientStartButton.setResponder(s -> {
@@ -651,7 +643,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorToggleActiveGradientStartButton);
 
             // CosArmorToggleActiveGradientEnd
-            EditBox CosArmorToggleActiveGradientEndButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorToggleActiveGradientEnd"));
+            EditBox CosArmorToggleActiveGradientEndButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorToggleActiveGradientEnd"));
             CosArmorToggleActiveGradientEndButton.setValue(CosArmorToggleActiveGradientEnd.get().toString());
             CosArmorToggleActiveGradientEndButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorToggleActiveGradientEnd.tooltip")));
             CosArmorToggleActiveGradientEndButton.setResponder(s -> {
@@ -666,7 +658,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorToggleActiveGradientEndButton);
 
             // CosArmorToggleInactiveGradientStart
-            EditBox CosArmorToggleInactiveGradientStartButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorToggleInactiveGradientStart"));
+            EditBox CosArmorToggleInactiveGradientStartButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorToggleInactiveGradientStart"));
             CosArmorToggleInactiveGradientStartButton.setValue(CosArmorToggleInactiveGradientStart.get().toString());
             CosArmorToggleInactiveGradientStartButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorToggleInactiveGradientStart.tooltip")));
             CosArmorToggleInactiveGradientStartButton.setResponder(s -> {
@@ -681,7 +673,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorToggleInactiveGradientStartButton);
 
             // CosArmorToggleInactiveGradientEnd
-            EditBox CosArmorToggleInactiveGradientEndButton = new EditBox(this.font, 100, 20, Component.translatable("cos.config.CosArmorToggleInactiveGradientEnd"));
+            EditBox CosArmorToggleInactiveGradientEndButton = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorToggleInactiveGradientEnd"));
             CosArmorToggleInactiveGradientEndButton.setValue(CosArmorToggleInactiveGradientEnd.get().toString());
             CosArmorToggleInactiveGradientEndButton.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorToggleInactiveGradientEnd.tooltip")));
             CosArmorToggleInactiveGradientEndButton.setResponder(s -> {
@@ -696,7 +688,7 @@ public class ModConfigs {
             clientLayout.addChild(CosArmorToggleInactiveGradientEndButton);
 
             /// CLIENT
-            ScrollableLayout clientScroll = new ScrollableLayout(this.minecraft, clientLayout, 100);
+            ScrollableLayout clientScroll = new ScrollableLayout(this.minecraft, clientLayout.getGrid(), 100);
             clientScroll.setMinWidth(maxWidth);
             clientScroll.setMaxHeight(this.height - 50);
             clientScroll.setPosition(this.width / 4, 20);
@@ -789,11 +781,13 @@ public class ModConfigs {
         }
 
         @OnlyIn(Dist.CLIENT)
-        class Container extends AbstractContainerWidget {
+        class Container extends AbstractWidget implements ContainerEventHandler {
             private final Minecraft minecraft;
             private final List<AbstractWidget> children = new ArrayList<>();
             private double scrollAmount;
             private boolean scrolling;
+            private boolean isDragging;
+            private GuiEventListener focused;
 
             public Container(final Minecraft p_407115_, final int p_406032_, final int p_409399_) {
                 super(0, 0, p_406032_, p_409399_, CommonComponents.EMPTY);
@@ -826,7 +820,7 @@ public class ModConfigs {
             }
 
             protected int scrollBarX() {
-                return this.getRight() - 6;
+                return this.getX() + this.width - 6;
             }
 
             public int maxScrollAmount() {
@@ -846,26 +840,32 @@ public class ModConfigs {
                     int i = this.scrollBarX();
                     int j = this.scrollerHeight();
                     int k = this.scrollBarY();
-                    p_376117_.blitSprite(ResourceLocation.withDefaultNamespace("widget/scroller_background"), i, this.getY(), 6, this.getHeight());
-                    p_376117_.blitSprite(ResourceLocation.withDefaultNamespace("widget/scroller"), i, k, 6, j);
+                    p_376117_.blit(new ResourceLocation(ModConstants.MODID, "textures/gui/sprites/widget/scroller_background.png"), i, this.getY(), 6, this.getHeight(), 0, 0, 6, 32, 6, 32);
+                    p_376117_.blit(new ResourceLocation(ModConstants.MODID, "textures/gui/sprites/widget/scroller.png"), i, k, 6, j, 0, 0, 6, 32, 6, 32);
                 }
             }
 
             @Override
             protected void updateWidgetNarration(NarrationElementOutput p_407520_) {
-                if (this.getFocused() instanceof AbstractWidget widget) {
+                if (this.focused instanceof AbstractWidget widget) {
                     widget.updateNarration(p_407520_);
                 }
             }
 
             @Override
-            public void setFocused(@Nullable GuiEventListener p_409374_) {
-                super.setFocused(p_409374_);
-                if (p_409374_ != null && this.minecraft.getLastInputType().isKeyboard()) {
-                    ScreenRectangle screenrectangle = this.getRectangle();
-                    ScreenRectangle screenrectangle1 = p_409374_.getRectangle();
-                    int i = screenrectangle1.top() - screenrectangle.top();
-                    int j = screenrectangle1.bottom() - screenrectangle.bottom();
+            public void setFocused(GuiEventListener listener) {
+                if (this.focused != null) {
+                    this.focused.setFocused(false);
+                }
+
+                if (listener != null) {
+                    listener.setFocused(true);
+                }
+                this.focused = listener;
+
+                if (listener != null && this.minecraft.getLastInputType().isKeyboard()) {
+                    int i = listener.getRectangle().top() - this.getRectangle().top();
+                    int j = listener.getRectangle().bottom() - this.getRectangle().bottom();
                     if (i < 0) {
                         this.setScrollAmount(this.scrollAmount() + i - 14.0);
                     } else if (j > 0) {
@@ -897,13 +897,18 @@ public class ModConfigs {
             }
 
             @Override
-            public boolean mouseScrolled(double p_377900_, double p_377972_, double p_376192_, double p_378419_) {
+            public boolean mouseScrolled(double p_94686_, double p_94687_, double p_94688_) {
                 if (!this.visible) {
                     return false;
                 } else {
-                    this.setScrollAmount(this.scrollAmount() - p_378419_ * 10);
+                    this.setScrollAmount(this.scrollAmount() - p_94688_ * 10);
                     return true;
                 }
+            }
+
+            @Override
+            public GuiEventListener getFocused() {
+                return this.focused;
             }
 
             @Override
@@ -913,15 +918,15 @@ public class ModConfigs {
                         && p_312130_ >= this.scrollBarX()
                         && p_312130_ <= this.scrollBarX() + 6
                         && p_311814_ >= this.getY()
-                        && p_311814_ < this.getBottom();
+                        && p_311814_ < this.getY() + this.getHeight();
 
-                return this.scrolling || super.isMouseOver(p_312130_, p_311814_) && super.mouseClicked(p_312130_, p_311814_, p_312053_);
+                return this.scrolling || super.isMouseOver(p_312130_, p_311814_) && ContainerEventHandler.super.mouseClicked(p_312130_, p_311814_, p_312053_);
             }
 
             @Override
             public boolean mouseReleased(double p_311513_, double p_312630_, int p_310317_) {
                 this.scrolling = false;
-                return super.mouseReleased(p_311513_, p_312630_, p_310317_);
+                return ContainerEventHandler.super.mouseReleased(p_311513_, p_312630_, p_310317_);
             }
 
             @Override
@@ -929,7 +934,7 @@ public class ModConfigs {
                 if (this.scrolling) {
                     if (p_377082_ < this.getY()) {
                         this.setScrollAmount(0.0);
-                    } else if (p_377082_ > this.getBottom()) {
+                    } else if (p_377082_ > this.getY() + this.getHeight()) {
                         this.setScrollAmount(this.maxScrollAmount());
                     } else {
                         double d0 = Math.max(1, this.maxScrollAmount());
@@ -940,8 +945,33 @@ public class ModConfigs {
 
                     return true;
                 } else {
-                    return super.mouseDragged(p_378500_, p_377082_, p_376241_, p_375440_, p_376263_);
+                    return ContainerEventHandler.super.mouseDragged(p_378500_, p_377082_, p_376241_, p_375440_, p_376263_);
                 }
+            }
+
+            @Override
+            public boolean isFocused() {
+                return ContainerEventHandler.super.isFocused();
+            }
+
+            @Override
+            public void setFocused(boolean p_93693_) {
+                ContainerEventHandler.super.setFocused(p_93693_);
+            }
+
+            @Override
+            public ComponentPath nextFocusPath(FocusNavigationEvent p_265640_) {
+                return ContainerEventHandler.super.nextFocusPath(p_265640_);
+            }
+
+            @Override
+            public boolean isDragging() {
+                return this.isDragging;
+            }
+
+            @Override
+            public void setDragging(boolean p_94720_) {
+                this.isDragging = p_94720_;
             }
         }
     }

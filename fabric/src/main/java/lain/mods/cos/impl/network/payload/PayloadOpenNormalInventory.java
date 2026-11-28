@@ -1,27 +1,23 @@
 package lain.mods.cos.impl.network.payload;
 
 import lain.mods.cos.init.ModConstants;
+import net.fabricmc.fabric.api.networking.v1.FabricPacket;
+import net.fabricmc.fabric.api.networking.v1.PacketType;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-public record PayloadOpenNormalInventory() implements CustomPacketPayload {
-
-    public static final Type<PayloadOpenNormalInventory> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "open_normal_inv"));
-
-    public static final StreamCodec<FriendlyByteBuf, PayloadOpenNormalInventory> STREAM_CODEC = StreamCodec.of(PayloadOpenNormalInventory::encode, PayloadOpenNormalInventory::decode);
+public record PayloadOpenNormalInventory() implements FabricPacket {
+    public static final PacketType<PayloadOpenNormalInventory> TYPE = PacketType.create(new ResourceLocation(ModConstants.MODID, "open_normal_inv"), PayloadOpenNormalInventory::decode);
 
     private static PayloadOpenNormalInventory decode(FriendlyByteBuf buffer) {
         return new PayloadOpenNormalInventory();
     }
 
-    private static void encode(FriendlyByteBuf buffer, PayloadOpenNormalInventory payload) {
-    }
+    @Override
+    public void write(FriendlyByteBuf buf) {}
 
     @Override
-    public Type<PayloadOpenNormalInventory> type() {
+    public PacketType<?> getType() {
         return TYPE;
     }
-
 }

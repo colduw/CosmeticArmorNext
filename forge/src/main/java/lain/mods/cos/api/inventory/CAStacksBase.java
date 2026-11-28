@@ -40,7 +40,7 @@ public class CAStacksBase extends ItemStackHandler {
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider lookup, CompoundTag nbt) {
+    public void deserializeNBT(CompoundTag nbt) {
         setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
 
         ListTag tagList = nbt.getList("Items", CompoundTag.TAG_COMPOUND);
@@ -50,7 +50,7 @@ public class CAStacksBase extends ItemStackHandler {
 
             if (slot >= 0 && slot < stacks.size()) {
                 if (itemTags.contains("cosmeticArmorStack")) {
-                    ItemStack.parse(lookup, itemTags.getCompound("cosmeticArmorStack")).ifPresent(stack -> stacks.set(slot, stack));
+                    stacks.set(slot, ItemStack.of(itemTags.getCompound("cosmeticArmorStack")));
                 }
 
                 if (itemTags.contains("isSkinArmor")) {
@@ -98,7 +98,7 @@ public class CAStacksBase extends ItemStackHandler {
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider lookup) {
+    public CompoundTag serializeNBT() {
         ListTag tagList = new ListTag();
         for (int i = 0; i < stacks.size(); ++i) {
             if (!stacks.get(i).isEmpty() || isSkinArmor(i)) {
@@ -106,7 +106,7 @@ public class CAStacksBase extends ItemStackHandler {
                 tag.putInt("Slot", i);
 
                 if (!stacks.get(i).isEmpty()) {
-                    tag.put("cosmeticArmorStack", stacks.get(i).save(lookup));
+                    tag.put("cosmeticArmorStack", stacks.get(i).save(new CompoundTag()));
                 }
 
                 if (isSkinArmor(i)) {

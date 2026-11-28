@@ -3,11 +3,10 @@ package lain.mods.cos.impl.network.packet;
 import lain.mods.cos.impl.InventoryManager;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.network.NetworkEvent;
 
 public class PacketSetHiddenFlags implements NetworkPacket {
-
     String modid;
     String identifier;
     boolean set;
@@ -22,11 +21,11 @@ public class PacketSetHiddenFlags implements NetworkPacket {
     }
 
     @Override
-    public void handlePacketClient(CustomPayloadEvent.Context context) {
+    public void handlePacketClient(NetworkEvent.Context context) {
     }
 
     @Override
-    public void handlePacketServer(CustomPayloadEvent.Context context) {
+    public void handlePacketServer(NetworkEvent.Context context) {
         context.enqueueWork(() -> {
             if (InventoryManager.checkIdentifier(modid, identifier)) {
                 ModObjects.invMan.getCosArmorInventory(context.getSender().getUUID()).setHidden(modid, identifier, set);
@@ -35,14 +34,14 @@ public class PacketSetHiddenFlags implements NetworkPacket {
     }
 
     @Override
-    public void readFromBuffer(RegistryFriendlyByteBuf buffer) {
+    public void readFromBuffer(FriendlyByteBuf buffer) {
         modid = buffer.readUtf(Short.MAX_VALUE);
         identifier = buffer.readUtf(Short.MAX_VALUE);
         set = buffer.readBoolean();
     }
 
     @Override
-    public void writeToBuffer(RegistryFriendlyByteBuf buffer) {
+    public void writeToBuffer(FriendlyByteBuf buffer) {
         buffer.writeUtf(modid, Short.MAX_VALUE);
         buffer.writeUtf(identifier, Short.MAX_VALUE);
         buffer.writeBoolean(set);

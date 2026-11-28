@@ -16,7 +16,7 @@ public record UniversalGravesCompat() implements GraveInventoryMask {
     public static final GraveInventoryMask INSTANCE = new UniversalGravesCompat();
 
     public static void register() {
-        GravesApi.registerInventoryMask(ResourceLocation.fromNamespaceAndPath("universal_graves", ModConstants.MODID), INSTANCE);
+        GravesApi.registerInventoryMask(new ResourceLocation("universal_graves", ModConstants.MODID), INSTANCE);
     }
 
     @Override

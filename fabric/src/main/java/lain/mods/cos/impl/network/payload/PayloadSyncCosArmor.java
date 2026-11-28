@@ -2,50 +2,41 @@ package lain.mods.cos.impl.network.payload;
 
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.init.ModConstants;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.fabricmc.fabric.api.networking.v1.FabricPacket;
+import net.fabricmc.fabric.api.networking.v1.PacketType;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
-public record PayloadSyncCosArmor(UUID uuid, int slot, boolean isSkinArmor,
-                                  ItemStack itemCosArmor) implements CustomPacketPayload {
-
-    public static final Type<PayloadSyncCosArmor> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ModConstants.MODID, "sync_slot"));
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, PayloadSyncCosArmor> STREAM_CODEC = StreamCodec.of(PayloadSyncCosArmor::encode, PayloadSyncCosArmor::decode);
+public record PayloadSyncCosArmor(UUID uuid, int slot, boolean isSkinArmor, ItemStack itemCosArmor) implements FabricPacket {
+    public static final PacketType<PayloadSyncCosArmor> TYPE = PacketType.create(new ResourceLocation(ModConstants.MODID, "sync_slot"), PayloadSyncCosArmor::decode);
 
     public PayloadSyncCosArmor(UUID uuid, InventoryCosArmor inventory, int slot) {
-        this(
-                uuid,
-                slot,
-                inventory.isSkinArmor(slot),
-                inventory.getStackInSlot(slot)
-        );
+        this(uuid, slot, inventory.isSkinArmor(slot), inventory.getStackInSlot(slot));
     }
 
-    private static PayloadSyncCosArmor decode(RegistryFriendlyByteBuf buffer) {
+    private static PayloadSyncCosArmor decode(FriendlyByteBuf buffer) {
         return new PayloadSyncCosArmor(
                 new UUID(buffer.readLong(), buffer.readLong()),
                 buffer.readByte(),
                 buffer.readBoolean(),
-                ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer)
+                buffer.readItem()
         );
     }
 
-    private static void encode(RegistryFriendlyByteBuf buffer, PayloadSyncCosArmor payload) {
-        buffer.writeLong(payload.uuid().getMostSignificantBits());
-        buffer.writeLong(payload.uuid().getLeastSignificantBits());
-        buffer.writeByte(payload.slot());
-        buffer.writeBoolean(payload.isSkinArmor());
-        ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, payload.itemCosArmor());
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeLong(this.uuid().getMostSignificantBits());
+        buf.writeLong(this.uuid().getLeastSignificantBits());
+        buf.writeByte(this.slot());
+        buf.writeBoolean(this.isSkinArmor());
+        buf.writeItem(this.itemCosArmor());
     }
 
     @Override
-    public Type<PayloadSyncCosArmor> type() {
+    public PacketType<?> getType() {
         return TYPE;
     }
-
 }

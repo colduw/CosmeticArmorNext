@@ -3,9 +3,9 @@ package lain.mods.cos.impl.network.packet;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraftforge.network.NetworkEvent;
 
 import java.util.UUID;
 
@@ -29,7 +29,7 @@ public class PacketSyncCosArmor implements NetworkPacket {
     }
 
     @Override
-    public void handlePacketClient(CustomPayloadEvent.Context context) {
+    public void handlePacketClient(NetworkEvent.Context context) {
         context.enqueueWork(() -> {
             ModObjects.invMan.getCosArmorInventoryClient(uuid).setStackInSlot(slot, itemCosArmor);
             ModObjects.invMan.getCosArmorInventoryClient(uuid).setSkinArmor(slot, isSkinArmor);
@@ -37,24 +37,23 @@ public class PacketSyncCosArmor implements NetworkPacket {
     }
 
     @Override
-    public void handlePacketServer(CustomPayloadEvent.Context context) {
+    public void handlePacketServer(NetworkEvent.Context context) {
     }
 
     @Override
-    public void readFromBuffer(RegistryFriendlyByteBuf buffer) {
+    public void readFromBuffer(FriendlyByteBuf buffer) {
         uuid = new UUID(buffer.readLong(), buffer.readLong());
         slot = buffer.readByte();
         isSkinArmor = buffer.readBoolean();
-        itemCosArmor = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
+        itemCosArmor = buffer.readItem();
     }
 
     @Override
-    public void writeToBuffer(RegistryFriendlyByteBuf buffer) {
+    public void writeToBuffer(FriendlyByteBuf buffer) {
         buffer.writeLong(uuid.getMostSignificantBits());
         buffer.writeLong(uuid.getLeastSignificantBits());
         buffer.writeByte(slot);
         buffer.writeBoolean(isSkinArmor);
-        ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, itemCosArmor);
+        buffer.writeItem(itemCosArmor);
     }
-
 }

@@ -36,6 +36,7 @@ public class ForgeCosmeticArmorReworked {
     private static final DeferredRegister<MenuType<?>> MENU = DeferredRegister.create(ForgeRegistries.Keys.MENU_TYPES, ModConstants.MODID);
     public static final RegistryObject<MenuType<ContainerCosArmor>> typeContainerCosArmor = MENU.register("inventorycosarmor", () -> IForgeMenuType.create(ModObjects.invMan::createContainerClient));
 
+    public static final String SLOT_PLACEBACK = "cosarmor_slot_index";
     protected void checkClientUpdate(ClientPlayerNetworkEvent.LoggingIn event) {
         if (ModConfigs.CosArmorDisableUpdateChecks.get()) {
             return;
@@ -82,18 +83,18 @@ public class ForgeCosmeticArmorReworked {
         }
     }
 
-    public ForgeCosmeticArmorReworked(FMLJavaModLoadingContext context) {
-        IEventBus busGroup = context.getModEventBus();
+    public ForgeCosmeticArmorReworked() {
+        IEventBus busGroup = FMLJavaModLoadingContext.get().getModEventBus();
         MENU.register(busGroup);
         busGroup.addListener(this::setup);
         busGroup.addListener(this::setupClient);
         if (FMLEnvironment.dist.isClient()) {
             MinecraftForge.EVENT_BUS.addListener(this::checkClientUpdate);
             busGroup.addListener(this::setupKeyMappings);
-            ModConfigs.registerConfigScreen(context);
+            ModConfigs.registerConfigScreen();
         }
         
-        ModConfigs.registerConfigs(context);
+        ModConfigs.registerConfigs();
     }
 
     private void setup(FMLCommonSetupEvent event) {
@@ -113,13 +114,11 @@ public class ForgeCosmeticArmorReworked {
     }
 
     private void setupNetworkPackets() {
-        ModObjects.network.registerPacket(PacketSyncCosArmor.class, PacketSyncCosArmor::new);
-        ModObjects.network.registerPacket(PacketSetSkinArmor.class, PacketSetSkinArmor::new);
-        ModObjects.network.registerPacket(PacketOpenCosArmorInventory.class, PacketOpenCosArmorInventory::new);
-        ModObjects.network.registerPacket(PacketOpenNormalInventory.class, PacketOpenNormalInventory::new);
-        ModObjects.network.registerPacket(PacketSyncHiddenFlags.class, PacketSyncHiddenFlags::new);
-        ModObjects.network.registerPacket(PacketSetHiddenFlags.class, PacketSetHiddenFlags::new);
-        ModObjects.network.finishSetup();
+        ModObjects.network.registerPacket(1, PacketSyncCosArmor.class, PacketSyncCosArmor::new);
+        ModObjects.network.registerPacket(2, PacketSetSkinArmor.class, PacketSetSkinArmor::new);
+        ModObjects.network.registerPacket(3, PacketOpenCosArmorInventory.class, PacketOpenCosArmorInventory::new);
+        ModObjects.network.registerPacket(4, PacketOpenNormalInventory.class, PacketOpenNormalInventory::new);
+        ModObjects.network.registerPacket(5, PacketSyncHiddenFlags.class, PacketSyncHiddenFlags::new);
+        ModObjects.network.registerPacket(6, PacketSetHiddenFlags.class, PacketSetHiddenFlags::new);
     }
-
 }

@@ -8,8 +8,10 @@ import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.packet.PacketSyncCosArmor;
 import lain.mods.cos.impl.network.packet.PacketSyncHiddenFlags;
+import lain.mods.cos.init.forge.ForgeCosmeticArmorReworked;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -155,6 +157,10 @@ public class InventoryManager {
                     if (stack.isEmpty())
                         continue;
 
+                    if ((ModList.get().isLoaded("corpse") || ModList.get().isLoaded("gravestone")) && !ModConfigs.CosArmorDisableGraveStoneCorpseCompat.get()) {
+                        stack.getOrCreateTag().putInt(ForgeCosmeticArmorReworked.SLOT_PLACEBACK, i);
+                    }
+
                     float fX = RANDOM.nextFloat() * 0.75F + 0.125F;
                     float fY = RANDOM.nextFloat() * 0.75F;
                     float fZ = RANDOM.nextFloat() * 0.75F + 0.125F;
@@ -259,7 +265,10 @@ public class InventoryManager {
         try {
             File file = getDataFile(uuid);
             if (file.exists()) {
-                inventory.deserializeNBT(ServerLifecycleHooks.getCurrentServer().registryAccess(), NbtIo.read(file.toPath()));
+                CompoundTag fileData = NbtIo.read(file);
+                if (fileData != null) {
+                    inventory.deserializeNBT(fileData);
+                }
             }
         } catch (Throwable t) {
             ModObjects.logger.fatal("Failed to load CosmeticArmor data", t);
@@ -299,7 +308,7 @@ public class InventoryManager {
         if (inventory == Dummy)
             return;
         try {
-            NbtIo.write(inventory.serializeNBT(ServerLifecycleHooks.getCurrentServer().registryAccess()), getDataFile(uuid).toPath());
+            NbtIo.write(inventory.serializeNBT(), getDataFile(uuid));
         } catch (Throwable t) {
             ModObjects.logger.fatal("Failed to save CosmeticArmor data", t);
         }

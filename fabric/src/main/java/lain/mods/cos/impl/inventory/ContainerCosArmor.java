@@ -15,18 +15,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
 
-public class ContainerCosArmor extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
+public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
     private static final Map<EquipmentSlot, ResourceLocation> TEXTURE_EMPTY_SLOTS = Map.of(EquipmentSlot.FEET, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS, EquipmentSlot.LEGS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, EquipmentSlot.CHEST, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, EquipmentSlot.HEAD, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET);
     private static final EquipmentSlot[] SLOT_IDS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
@@ -52,17 +50,16 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingInput, CraftingRec
         for (int k = 0; k < 4; ++k) {
             final EquipmentSlot equipmentslottype = SLOT_IDS[k];
             addSlot(new Slot(invPlayer, 39 - k, 8, 8 + k * 18) {
-
                 @Override
-                public void setByPlayer(ItemStack pNewStack, ItemStack pOldStack) {
-                    player.onEquipItem(equipmentslottype, pOldStack, pNewStack);
-                    super.setByPlayer(pNewStack, pOldStack);
+                public void setByPlayer(ItemStack p_270152_) {
+                    player.onEquipItem(equipmentslottype, getItem(), p_270152_);
+                    super.setByPlayer(p_270152_);
                 }
 
                 @Override
                 public boolean mayPickup(Player playerIn) {
                     ItemStack itemstack = getItem();
-                    return (itemstack.isEmpty() || playerIn.isCreative() || !EnchantmentHelper.has(itemstack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) && super.mayPickup(playerIn);
+                    return (itemstack.isEmpty() || playerIn.isCreative() || !EnchantmentHelper.hasBindingCurse(itemstack)) && super.mayPickup(playerIn);
                 }
 
                 @Override
@@ -98,11 +95,10 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingInput, CraftingRec
 
         // OffHand
         addSlot(new Slot(invPlayer, 40, 77, 62) {
-
             @Override
-            public void setByPlayer(ItemStack pNewStack, ItemStack pOldStack) {
-                player.onEquipItem(EquipmentSlot.OFFHAND, pOldStack, pNewStack);
-                super.setByPlayer(pNewStack, pOldStack);
+            public void setByPlayer(ItemStack p_270152_) {
+                player.onEquipItem(EquipmentSlot.OFFHAND, getItem(), p_270152_);
+                super.setByPlayer(p_270152_);
             }
 
             @Override
@@ -140,16 +136,14 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingInput, CraftingRec
     }
 
     // net.minecraft.world.inventory.InventoryMenu.slotChangedCraftingGrid()
-    private static void slotChangedCraftingGrid(AbstractContainerMenu p_150547_, ServerLevel p_379963_, Player p_150549_, CraftingContainer p_150550_, ResultContainer p_150551_, @Nullable RecipeHolder<CraftingRecipe> p_345124_) {
-        CraftingInput craftinginput = p_150550_.asCraftInput();
+    private static void slotChangedCraftingGrid(AbstractContainerMenu p_150547_, ServerLevel p_379963_, Player p_150549_, CraftingContainer p_150550_, ResultContainer p_150551_) {
         ServerPlayer serverplayer = (ServerPlayer) p_150549_;
         ItemStack itemstack = ItemStack.EMPTY;
-        Optional<RecipeHolder<CraftingRecipe>> optional = p_379963_.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftinginput, p_379963_, p_345124_);
+        Optional<CraftingRecipe> optional = p_379963_.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, p_150550_, p_379963_);
         if (optional.isPresent()) {
-            RecipeHolder<CraftingRecipe> recipeholder = optional.get();
-            CraftingRecipe craftingrecipe = recipeholder.value();
-            if (p_150551_.setRecipeUsed(p_379963_, serverplayer, recipeholder)) {
-                ItemStack itemstack1 = craftingrecipe.assemble(craftinginput, p_379963_.registryAccess());
+            CraftingRecipe craftingrecipe = optional.get();
+            if (p_150551_.setRecipeUsed(p_379963_, serverplayer, craftingrecipe)) {
+                ItemStack itemstack1 = craftingrecipe.assemble(p_150550_, p_379963_.registryAccess());
                 if (itemstack1.isItemEnabled(p_379963_.enabledFeatures())) {
                     itemstack = itemstack1;
                 }
@@ -164,7 +158,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingInput, CraftingRec
     @Override
     public void slotsChanged(Container inventoryIn) {
         if (player.level() instanceof ServerLevel level) {
-            slotChangedCraftingGrid(this, level, player, craftingInventory, craftResultInventory, null);
+            slotChangedCraftingGrid(this, level, player, craftingInventory, craftResultInventory);
         }
     }
 
@@ -211,13 +205,13 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingInput, CraftingRec
             {
                 if (!moveItemStackTo(stack1, 9, 45, false))
                     return ItemStack.EMPTY;
-            } else if (desiredSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !slots.get(8 - desiredSlot.getIndex()).hasItem()) // ItemArmor - check NormalArmor slots
+            } else if (desiredSlot.getType() == EquipmentSlot.Type.ARMOR && !slots.get(8 - desiredSlot.getIndex()).hasItem()) // ItemArmor - check NormalArmor slots
             {
                 int j = 8 - desiredSlot.getIndex();
 
                 if (!moveItemStackTo(stack1, j, j + 1, false))
                     return ItemStack.EMPTY;
-            } else if (desiredSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !slots.get(49 - desiredSlot.getIndex()).hasItem()) // ItemArmor - check CosmeticArmor slots
+            } else if (desiredSlot.getType() == EquipmentSlot.Type.ARMOR && !slots.get(49 - desiredSlot.getIndex()).hasItem()) // ItemArmor - check CosmeticArmor slots
             {
                 int j = 49 - desiredSlot.getIndex();
 
@@ -268,8 +262,8 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingInput, CraftingRec
     }
 
     @Override
-    public boolean recipeMatches(RecipeHolder<CraftingRecipe> recipe) {
-        return recipe.value().matches(craftingInventory.asCraftInput(), player.level());
+    public boolean recipeMatches(Recipe<? super CraftingContainer> p_40118_) {
+        return p_40118_.matches(craftingInventory, player.level());
     }
 
     @Override

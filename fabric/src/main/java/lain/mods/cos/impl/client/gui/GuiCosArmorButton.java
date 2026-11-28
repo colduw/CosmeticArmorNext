@@ -22,7 +22,7 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         boolean state = isHoveredOrFocused();
         if (state) {
-            graphics.drawCenteredString(Minecraft.getInstance().font, getMessage(), getX() + 4, getY() + height, FastColor.ARGB32.opaque(ModConfigs.CosArmorTextColor.get()));
+            graphics.drawCenteredString(Minecraft.getInstance().font, getMessage(), getX() + 4, getY() + height, ModConfigs.CosArmorTextColor.get() | 0xFF000000);
         }
 
         switch (ModConfigs.CosArmorButtonStyle.get()) {
@@ -30,20 +30,20 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
                 graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
 
                 if (state) {
-                    graphics.fill(getX() + 1, getY() + 1, getX() + 7, getY() + 6, FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonStyle_Active.get()));
+                    graphics.fill(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonStyle_Active.get() | 0xFF000000);
                     graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
                 } else {
-                    graphics.fill(getX() + 1, getY() + 1, getX() + 7, getY() + 6, FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonStyle_Inactive.get()));
+                    graphics.fill(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonStyle_Inactive.get() | 0xFF000000);
                     graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
                 }
             }
 
             case GRADIENT -> {
                 if (state) {
-                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonActiveGradientStart.get()), FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonActiveGradientEnd.get()));
+                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonActiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorButtonActiveGradientEnd.get() | 0xFF000000);
                     graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
                 } else {
-                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonInactiveGradientStart.get()), FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonInactiveGradientEnd.get()));
+                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonInactiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorButtonInactiveGradientEnd.get() | 0xFF000000);
                     graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
                 }
             }

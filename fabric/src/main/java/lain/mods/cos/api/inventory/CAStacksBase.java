@@ -88,7 +88,7 @@ public class CAStacksBase {
     }
 
     public int getSlotLimit(int slot) {
-        return Item.ABSOLUTE_MAX_STACK_SIZE;
+        return Item.MAX_STACK_SIZE;
     }
 
     protected int getStackLimit(int slot, ItemStack stack) {
@@ -109,7 +109,7 @@ public class CAStacksBase {
         int limit = getStackLimit(slot, stack);
 
         if (!existing.isEmpty()) {
-            if (!ItemStack.isSameItemSameComponents(stack, existing))
+            if (!ItemStack.isSameItemSameTags(stack, existing))
                 return stack;
 
             limit -= existing.getCount();
@@ -141,7 +141,7 @@ public class CAStacksBase {
         isSkinArmor = new boolean[stacks.size()];
     }
 
-    public void deserialize(HolderLookup.Provider lookup, CompoundTag nbt) {
+    public void deserialize(CompoundTag nbt) {
         setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
 
         ListTag tagList = nbt.getList("Items", CompoundTag.TAG_COMPOUND);
@@ -151,7 +151,7 @@ public class CAStacksBase {
 
             if (slot >= 0 && slot < stacks.size()) {
                 if (itemTags.contains("cosmeticArmorStack")) {
-                    ItemStack.parse(lookup, itemTags.getCompound("cosmeticArmorStack")).ifPresent(stack -> stacks.set(slot, stack));
+                    stacks.set(slot, ItemStack.of(itemTags.getCompound("cosmeticArmorStack")));
                 }
 
                 if (itemTags.contains("isSkinArmor")) {
@@ -198,7 +198,7 @@ public class CAStacksBase {
         return isSkinArmor[slot];
     }
 
-    public CompoundTag serialize(HolderLookup.Provider lookup) {
+    public CompoundTag serialize() {
         ListTag tagList = new ListTag();
         for (int i = 0; i < stacks.size(); ++i) {
             if (!stacks.get(i).isEmpty() || isSkinArmor(i)) {
@@ -206,7 +206,7 @@ public class CAStacksBase {
                 tag.putInt("Slot", i);
 
                 if (!stacks.get(i).isEmpty()) {
-                    tag.put("cosmeticArmorStack", stacks.get(i).save(lookup));
+                    tag.put("cosmeticArmorStack", stacks.get(i).save(new CompoundTag()));
                 }
 
                 if (isSkinArmor(i)) {
