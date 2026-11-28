@@ -12,14 +12,18 @@ public class PlayerInventoryHelper {
     }
 
     public static Inventory getPlayerInventory(Player player) {
-        return player.getInventory();
+        return player.inventory;
     }
 
     public static OptionalInt getPlayerEquipmentSlotIndex(EquipmentSlot equipmentSlot) {
-        return switch (equipmentSlot.getType()) {
-            case ARMOR -> OptionalInt.of(Inventory.INVENTORY_SIZE + equipmentSlot.getIndex());
-            case HAND -> OptionalInt.of(Inventory.SLOT_OFFHAND);
-        };
+        switch (equipmentSlot.getType()) {
+            case ARMOR:
+                return OptionalInt.of(36 + equipmentSlot.getIndex());
+            case HAND:
+                return OptionalInt.of(40);
+            default:
+                return OptionalInt.empty();
+        }
     }
 
 }

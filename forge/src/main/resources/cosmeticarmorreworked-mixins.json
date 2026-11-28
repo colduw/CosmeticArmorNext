@@ -2,7 +2,7 @@
   "required": true,
   "package": "lain.mods.cos.init.forge.mixins",
   "minVersion": "0.8",
-  "compatibilityLevel": "JAVA_16",
+  "compatibilityLevel": "JAVA_8",
   "refmap": "cosmeticarmorreworked.refmap.json",
   "mixins": [
     "MixinCorpse",

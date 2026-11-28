@@ -10,6 +10,7 @@ import lain.mods.cos.impl.network.payload.PayloadOpenNormalInventory;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.client.screenhandler.v1.ScreenRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,7 +33,8 @@ public enum GuiHandler {
     }
 
     private void handleGuiDrawPre(Screen event, PoseStack drawContext, int mouseX, int mouseY, float tickDelta) {
-        if (event instanceof AbstractContainerScreen<?> screen) {
+        if (event instanceof AbstractContainerScreen<?>) {
+            AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) event;
             if (lastLeft != screen.leftPos) {
                 int diffLeft = screen.leftPos - lastLeft;
                 lastLeft = screen.leftPos;
@@ -49,7 +51,8 @@ public enum GuiHandler {
     }
 
     private void handleGuiInitPost(Minecraft mc, Screen event, int scaledWidth, int scaledHeight) {
-        if (event instanceof AbstractContainerScreen<?> screen) {
+        if (event instanceof AbstractContainerScreen<?>) {
+            AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) event;
             lastLeft = screen instanceof CreativeModeInventoryScreen ? 0 : screen.leftPos;
             lastInventoryOpen = true;
         }
@@ -91,7 +94,8 @@ public enum GuiHandler {
                             ((GuiCosArmorToggleButton) button).state = PlayerRenderHandler.Disabled ? 1 : 0;
                         }));
             }
-        } else if (event instanceof CreativeModeInventoryScreen screen) {
+        } else if (event instanceof CreativeModeInventoryScreen) {
+            CreativeModeInventoryScreen screen = (CreativeModeInventoryScreen) event;
             if (!ModConfigs.CosArmorCreativeGuiButton_Hidden.get()) {
                 Screens.getButtons(screen).add(new GuiCosArmorButton(
                         /*screen.leftPos + */ModConfigs.CosArmorCreativeGuiButton_Left.get()/* 95 */,
@@ -110,6 +114,6 @@ public enum GuiHandler {
     }
 
     public void registerMenuScreens() {
-        MenuScreens.register(ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
+        ScreenRegistry.register(ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
     }
 }

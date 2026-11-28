@@ -1,8 +1,7 @@
 plugins {
     id 'eclipse'
     id 'idea'
-    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
-    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+    id 'net.minecraftforge.gradle' version '[5.0,5.2)'
     id 'org.spongepowered.mixin' version '0.7+'
 }
 
@@ -13,7 +12,7 @@ base {
     archivesName = gradle_build_mod_id + "-forge"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 
 minecraft {
     mappings channel: mappings_channel, version: mappings_mc_version
@@ -100,7 +99,7 @@ tasks.register('apiZip', Jar) {
         include "lain/mods/cos/api/**"
     }
 
-    archiveClassifier = 'api'
+    archiveClassifier.set('api')
 }
 
 artifacts {
@@ -135,22 +134,5 @@ tasks.withType(JavaCompile).configureEach {
 sourceSets.each {
     def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
     it.output.resourcesDir = dir
-    it.java.destinationDirectory = dir
-}
-
-publishMods {
-    file = jar.archiveFile
-    displayName = "${jar.archiveFileName.get()}"
-    changelog = file('CHANGELOG.md').text
-    type = STABLE
-    modLoaders.add("forge")
-
-    curseforge {
-        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
-        projectId = "${curseforge_id}"
-        minecraftVersionList("${curseforge_version_list}")
-        javaVersions.add(JavaVersion.VERSION_17)
-        client = true
-        server = true
-    }
+    it.java.destinationDirectory.set(dir)
 }

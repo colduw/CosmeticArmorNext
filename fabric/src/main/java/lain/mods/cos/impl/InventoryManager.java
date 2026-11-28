@@ -105,7 +105,7 @@ public class InventoryManager {
     protected static final Random RANDOM = new Random();
     protected MinecraftServer server;
 
-    protected final LoadingCache<UUID, InventoryCosArmor> CommonCache = CacheBuilder.newBuilder().build(new CacheLoader<>() {
+    protected final LoadingCache<UUID, InventoryCosArmor> CommonCache = CacheBuilder.newBuilder().build(new CacheLoader<UUID, InventoryCosArmor>() {
 
         @Override
         public InventoryCosArmor load(UUID key) {
@@ -173,7 +173,7 @@ public class InventoryManager {
     }
 
     private void handlePlayerLoggedIn(ServerGamePacketListenerImpl impl, PacketSender sender, MinecraftServer server) {
-        ServerPlayer player = impl.getPlayer();
+        ServerPlayer player = impl.player;
         CommonCache.invalidate(player.getUUID());
         getCosArmorInventory(player.getUUID());
 

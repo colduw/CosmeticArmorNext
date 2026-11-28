@@ -2,14 +2,12 @@ package lain.mods.cos.impl;
 
 import lain.mods.cos.impl.client.ButtonStyles;
 import lain.mods.cos.impl.client.ToggleStyles;
-import net.minecraft.client.gui.components.*;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 public class ModConfigs {
     public static BooleanValue CosArmorGuiButton_Hidden;

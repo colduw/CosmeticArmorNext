@@ -1,21 +1,20 @@
 package lain.mods.cos.impl.inventory;
 
 import lain.mods.cos.api.inventory.CAStacksBase;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.world.Container;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.inventory.container.Container;
+import net.minecraft.inventory.container.INamedContainerProvider;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.StringTextComponent;
 
 import java.util.Collection;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class InventoryCosArmor extends CAStacksBase implements Container, MenuProvider {
-
-    protected static final Component Name = new TextComponent("InventoryCosArmor");
+public class InventoryCosArmor extends CAStacksBase implements IInventory, INamedContainerProvider {
+    protected static final ITextComponent Name = new StringTextComponent("InventoryCosArmor");
     protected static final int MINSIZE = 11;
 
     protected final Collection<Object> listeners = new CopyOnWriteArrayList<>();
@@ -31,7 +30,7 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int windowId, Inventory invPlayer, Player player) {
+    public Container createMenu(int windowId, PlayerInventory invPlayer, PlayerEntity player) {
         return new ContainerCosArmor(invPlayer, this, player, windowId);
     }
 
@@ -41,7 +40,7 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
     }
 
     @Override
-    public Component getDisplayName() {
+    public ITextComponent getDisplayName() {
         return Name;
     }
 
@@ -74,7 +73,7 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(PlayerEntity player) {
         return true;
     }
 

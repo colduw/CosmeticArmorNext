@@ -1,26 +1,29 @@
 package lain.mods.cos.impl.client;
 
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.EquipmentSlotType;
 
-import java.util.EnumMap;
 import java.util.OptionalInt;
 
 public class PlayerInventoryHelper {
     static {
-        for (EquipmentSlot s : EquipmentSlot.values())
+        for (EquipmentSlotType s : EquipmentSlotType.values())
             getPlayerEquipmentSlotIndex(s);
     }
 
-    public static Inventory getPlayerInventory(Player player) {
-        return player.getInventory();
+    public static PlayerInventory getPlayerInventory(PlayerEntity player) {
+        return player.inventory;
     }
 
-    public static OptionalInt getPlayerEquipmentSlotIndex(EquipmentSlot equipmentSlot) {
-        return switch (equipmentSlot.getType()) {
-            case ARMOR -> OptionalInt.of(Inventory.INVENTORY_SIZE + equipmentSlot.getIndex());
-            case HAND -> OptionalInt.of(Inventory.SLOT_OFFHAND);
-        };
+    public static OptionalInt getPlayerEquipmentSlotIndex(EquipmentSlotType equipmentSlot) {
+        switch (equipmentSlot.getType()) {
+            case ARMOR:
+                return OptionalInt.of(36 + equipmentSlot.getIndex());
+            case HAND:
+                return OptionalInt.of(40);
+            default:
+                return OptionalInt.empty();
+        }
     }
 }

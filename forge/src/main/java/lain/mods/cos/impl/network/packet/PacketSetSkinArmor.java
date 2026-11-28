@@ -2,8 +2,8 @@ package lain.mods.cos.impl.network.packet;
 
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.PacketBuffer;
+import net.minecraftforge.fml.network.NetworkEvent;
 
 public class PacketSetSkinArmor implements NetworkPacket {
 
@@ -28,15 +28,14 @@ public class PacketSetSkinArmor implements NetworkPacket {
     }
 
     @Override
-    public void readFromBuffer(FriendlyByteBuf buffer) {
+    public void readFromBuffer(PacketBuffer buffer) {
         slot = buffer.readByte();
         isSkinArmor = buffer.readBoolean();
     }
 
     @Override
-    public void writeToBuffer(FriendlyByteBuf buffer) {
+    public void writeToBuffer(PacketBuffer buffer) {
         buffer.writeByte(slot);
         buffer.writeBoolean(isSkinArmor);
     }
-
 }

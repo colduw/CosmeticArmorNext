@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MinecraftServer.class)
 public class MixinMinecraftServer {
-    @Inject(method = "saveEverything", at = @At("RETURN"))
+    @Inject(method = "saveAllChunks", at = @At("RETURN"))
     private void CosArmor_saveEverything(boolean suppressLog, boolean flush, boolean forced, CallbackInfoReturnable<Boolean> info) {
         ModObjects.invMan.handleSaveToFile((MinecraftServer)(Object) this, flush, forced);
     }

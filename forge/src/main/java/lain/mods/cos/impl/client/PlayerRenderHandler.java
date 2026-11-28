@@ -5,10 +5,10 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.entity.player.AbstractClientPlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.EquipmentSlotType;
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -17,21 +17,21 @@ import java.util.Deque;
 
 public enum PlayerRenderHandler {
     INSTANCE;
-    private static final EquipmentSlot[] SLOTS = new EquipmentSlot[]{EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+    private static final EquipmentSlotType[] SLOTS = new EquipmentSlotType[]{EquipmentSlotType.FEET, EquipmentSlotType.LEGS, EquipmentSlotType.CHEST, EquipmentSlotType.HEAD};
     public static boolean Disabled = false;
-    private final LoadingCache<Object, Deque<Runnable>> cache = CacheBuilder.newBuilder().weakKeys().build(new CacheLoader<>() {
+    private final LoadingCache<Object, Deque<Runnable>> cache = CacheBuilder.newBuilder().weakKeys().build(new CacheLoader<Object, Deque<Runnable>>() {
         @Override
         public Deque<Runnable> load(Object key) {
             return new ArrayDeque<>();
         }
     });
 
-    public void onExtractPlayerRenderState(AbstractClientPlayer player) {
+    public void onExtractPlayerRenderState(AbstractClientPlayerEntity player) {
         Deque<Runnable> queue = cache.getUnchecked(player);
         restoreItems(queue);
-        Inventory invPlayer = PlayerInventoryHelper.getPlayerInventory(player);
+        PlayerInventory invPlayer = PlayerInventoryHelper.getPlayerInventory(player);
 
-        for (EquipmentSlot slot : SLOTS) {
+        for (EquipmentSlotType slot : SLOTS) {
             PlayerInventoryHelper.getPlayerEquipmentSlotIndex(slot).ifPresent(index -> {
                 ItemStack stack = invPlayer.getItem(index);
                 queue.add(() -> invPlayer.setItem(index, stack));
@@ -53,7 +53,7 @@ public enum PlayerRenderHandler {
         }
     }
 
-    public void onFinishPlayerRenderState(AbstractClientPlayer player) {
+    public void onFinishPlayerRenderState(AbstractClientPlayerEntity player) {
         restoreItems(cache.getUnchecked(player));
     }
 

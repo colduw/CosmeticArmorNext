@@ -1,6 +1,7 @@
 package lain.mods.cos.impl.client.gui;
 
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+
+import net.minecraft.client.gui.screen.inventory.InventoryScreen;
 
 public class InventoryScreenAccess {
     public static float getXMouse(InventoryScreen screen) {

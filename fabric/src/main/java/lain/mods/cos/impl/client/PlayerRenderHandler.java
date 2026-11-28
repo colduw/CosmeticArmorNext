@@ -20,7 +20,7 @@ public enum PlayerRenderHandler {
     INSTANCE;
     private static final EquipmentSlot[] SLOTS = new EquipmentSlot[]{EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
     public static boolean Disabled = false;
-    private final LoadingCache<Object, Deque<Runnable>> cache = CacheBuilder.newBuilder().weakKeys().build(new CacheLoader<>() {
+    private final LoadingCache<Object, Deque<Runnable>> cache = CacheBuilder.newBuilder().weakKeys().build(new CacheLoader<Object, Deque<Runnable>>() {
         @Override
         public Deque<Runnable> load(Object key) {
             return new ArrayDeque<>();

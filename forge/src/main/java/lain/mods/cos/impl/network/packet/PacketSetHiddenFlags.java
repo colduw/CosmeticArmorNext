@@ -3,8 +3,8 @@ package lain.mods.cos.impl.network.packet;
 import lain.mods.cos.impl.InventoryManager;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.PacketBuffer;
+import net.minecraftforge.fml.network.NetworkEvent;
 
 public class PacketSetHiddenFlags implements NetworkPacket {
     String modid;
@@ -34,17 +34,16 @@ public class PacketSetHiddenFlags implements NetworkPacket {
     }
 
     @Override
-    public void readFromBuffer(FriendlyByteBuf buffer) {
+    public void readFromBuffer(PacketBuffer buffer) {
         modid = buffer.readUtf(Short.MAX_VALUE);
         identifier = buffer.readUtf(Short.MAX_VALUE);
         set = buffer.readBoolean();
     }
 
     @Override
-    public void writeToBuffer(FriendlyByteBuf buffer) {
+    public void writeToBuffer(PacketBuffer buffer) {
         buffer.writeUtf(modid, Short.MAX_VALUE);
         buffer.writeUtf(identifier, Short.MAX_VALUE);
         buffer.writeBoolean(set);
     }
-
 }

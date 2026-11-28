@@ -1,5 +1,6 @@
 package lain.mods.cos.api.inventory;
 
+import net.fabricmc.fabric.api.util.NbtType;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -97,7 +98,7 @@ public class CAStacksBase {
     }
 
     public int getSlotLimit(int slot) {
-        return Item.MAX_STACK_SIZE;
+        return 64;
     }
 
     protected int getStackLimit(int slot, ItemStack stack) {
@@ -118,7 +119,7 @@ public class CAStacksBase {
         int limit = getStackLimit(slot, stack);
 
         if (!existing.isEmpty()) {
-            if (!ItemStack.isSameItemSameTags(stack, existing))
+            if (stack.getItem() != existing.getItem() || !ItemStack.tagMatches(stack, existing))
                 return stack;
 
             limit -= existing.getCount();
@@ -151,9 +152,9 @@ public class CAStacksBase {
     }
 
     public void deserialize(CompoundTag nbt) {
-        setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
+        setSize(nbt.contains("Size", NbtType.INT) ? nbt.getInt("Size") : stacks.size());
 
-        ListTag tagList = nbt.getList("Items", CompoundTag.TAG_COMPOUND);
+        ListTag tagList = nbt.getList("Items", NbtType.COMPOUND);
         for (int i = 0; i < tagList.size(); ++i) {
             CompoundTag itemTags = tagList.getCompound(i);
             int slot = itemTags.getInt("Slot");

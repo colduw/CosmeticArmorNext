@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.UUID;
 
 public class InventoryManagerClient extends InventoryManager {
-    protected final LoadingCache<UUID, InventoryCosArmor> ClientCache = CacheBuilder.newBuilder().build(new CacheLoader<>() {
+    protected final LoadingCache<UUID, InventoryCosArmor> ClientCache = CacheBuilder.newBuilder().build(new CacheLoader<UUID, InventoryCosArmor>() {
         @Override
         public InventoryCosArmor load(UUID key) {
             return new InventoryCosArmor();

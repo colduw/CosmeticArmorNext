@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
@@ -25,7 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
-    private static final Map<EquipmentSlot, ResourceLocation> TEXTURE_EMPTY_SLOTS = Map.of(EquipmentSlot.FEET, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS, EquipmentSlot.LEGS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, EquipmentSlot.CHEST, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, EquipmentSlot.HEAD, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET);
+    private static final ResourceLocation[] TEXTURE_EMPTY_SLOTS = new ResourceLocation[]{InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET};
     private static final EquipmentSlot[] SLOT_IDS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private final Player player;
@@ -60,7 +61,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
                 @Nullable
                 @Environment(EnvType.CLIENT)
                 public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(InventoryMenu.BLOCK_ATLAS, TEXTURE_EMPTY_SLOTS.get(equipmentslottype));
+                    return Pair.of(InventoryMenu.BLOCK_ATLAS, TEXTURE_EMPTY_SLOTS[equipmentslottype.getIndex()]);
                 }
 
                 @Override
@@ -70,7 +71,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return player.getEquipmentSlotForItem(stack) == equipmentslottype;
+                    return Mob.getEquipmentSlotForItem(stack) == equipmentslottype;
                 }
             });
         }
@@ -107,7 +108,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
                 @Nullable
                 @Environment(EnvType.CLIENT)
                 public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(InventoryMenu.BLOCK_ATLAS, TEXTURE_EMPTY_SLOTS.get(equipmentslottype));
+                    return Pair.of(InventoryMenu.BLOCK_ATLAS, TEXTURE_EMPTY_SLOTS[equipmentslottype.getIndex()]);
                 }
 
                 @Override
@@ -117,7 +118,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return player.getEquipmentSlotForItem(stack) == equipmentslottype;
+                    return Mob.getEquipmentSlotForItem(stack) == equipmentslottype;
                 }
             });
         }
@@ -136,13 +137,13 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
         }
 
         p_150551_.setItem(0, itemstack);
-        p_150547_.setRemoteSlot(0, itemstack);
-        serverplayer.connection.send(new ClientboundContainerSetSlotPacket(p_150547_.containerId, p_150547_.incrementStateId(), 0, itemstack));
+        serverplayer.connection.send(new ClientboundContainerSetSlotPacket(p_150547_.containerId, 0, itemstack));
     }
 
     @Override
     public void slotsChanged(Container inventoryIn) {
-        if (player.level instanceof ServerLevel level) {
+        if (player.level instanceof ServerLevel) {
+            ServerLevel level = (ServerLevel) player.level;
             slotChangedCraftingGrid(this, level, player, craftingInventory, craftResultInventory);
         }
     }
@@ -153,7 +154,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
         craftResultInventory.clearContent();
         if (!playerIn.level.isClientSide) {
-            clearContainer(playerIn, craftingInventory);
+            clearContainer(playerIn, playerIn.level, craftingInventory);
         }
     }
 
@@ -170,7 +171,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
         if (slot.hasItem()) {
             ItemStack stack1 = slot.getItem();
             stack = stack1.copy();
-            EquipmentSlot desiredSlot = player.getEquipmentSlotForItem(stack);
+            EquipmentSlot desiredSlot = Mob.getEquipmentSlotForItem(stack);
 
             if (slotIndex == 0) // CraftingResult
             {
@@ -274,10 +275,5 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
     @Override
     public RecipeBookType getRecipeBookType() {
         return RecipeBookType.CRAFTING;
-    }
-
-    @Override
-    public boolean shouldMoveToInventory(int slotIndex) {
-        return slotIndex != getResultSlotIndex();
     }
 }

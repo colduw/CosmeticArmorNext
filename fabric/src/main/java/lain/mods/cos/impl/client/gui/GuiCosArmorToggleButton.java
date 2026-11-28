@@ -3,6 +3,7 @@ package lain.mods.cos.impl.client.gui;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lain.mods.cos.impl.ModConfigs;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,7 @@ public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
     @Override
     public void renderButton(PoseStack graphics, int mouseX, int mouseY, float partialTicks) {
         switch (ModConfigs.CosArmorToggleStyle.get()) {
-            case CUSTOM_COLOR -> {
+            case CUSTOM_COLOR: {
                 blit(graphics, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
 
                 if (state == 0) {
@@ -30,9 +31,11 @@ public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
                     fill(graphics, getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleStyle_Active.get() | 0xFF000000);
                     blit(graphics, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 }
+
+                break;
             }
 
-            case GRADIENT -> {
+            case GRADIENT: {
                 if (state == 0) {
                     fillGradient(graphics, getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleInactiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorToggleInactiveGradientEnd.get() | 0xFF000000);
                     blit(graphics, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
@@ -40,9 +43,13 @@ public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
                     fillGradient(graphics, getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleActiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorToggleActiveGradientEnd.get() | 0xFF000000);
                     blit(graphics, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 }
+
+                break;
             }
 
-            default -> blit(graphics, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+            default:
+                blit(graphics, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                break;
         }
     }
 
@@ -55,8 +62,8 @@ public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
     }
 
     private void blit(PoseStack poseStack, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
-        RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        Minecraft.getInstance().getTextureManager().bind(texture);
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         GuiComponent.blit(poseStack, x, y, u, v, width, height, textureWidth, textureHeight);

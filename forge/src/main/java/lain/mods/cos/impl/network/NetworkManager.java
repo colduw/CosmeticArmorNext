@@ -1,17 +1,19 @@
 package lain.mods.cos.impl.network;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.network.PacketBuffer;
+import net.minecraft.util.RegistryKey;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.fml.network.NetworkRegistry;
+import net.minecraftforge.fml.network.PacketDistributor;
+import net.minecraftforge.fml.network.simple.SimpleChannel;
 import net.minecraftforge.network.*;
-import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.function.Supplier;
 
 public class NetworkManager {
-
     protected final SimpleChannel channel;
 
     public NetworkManager(ResourceLocation name, String version) {
@@ -23,9 +25,7 @@ public class NetworkManager {
     public <T extends NetworkPacket> void registerPacket(int discriminator, Class<T> packetClass, Supplier<T> packetSupplier) {
         if (packetClass == null || packetSupplier == null || packetSupplier.get() == null)
             throw new IllegalArgumentException();
-        channel.registerMessage(discriminator, packetClass, (p, b) -> {
-           p.writeToBuffer(b);
-        }, b -> {
+        channel.registerMessage(discriminator, packetClass, NetworkPacket::writeToBuffer, b -> {
             T p =  packetSupplier.get();
             p.readFromBuffer(b);
             return p;
@@ -51,7 +51,7 @@ public class NetworkManager {
         channel.send(target, packet);
     }
 
-    public <T extends NetworkPacket> void sendTo(T packet, ServerPlayer player) {
+    public <T extends NetworkPacket> void sendTo(T packet, ServerPlayerEntity player) {
         if (packet == null || player == null)
             throw new IllegalArgumentException();
         channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
@@ -69,7 +69,7 @@ public class NetworkManager {
         channel.send(PacketDistributor.NEAR.with(() -> point), packet);
     }
 
-    public <T extends NetworkPacket> void sendToDimension(T packet, ResourceKey<Level> dimension) {
+    public <T extends NetworkPacket> void sendToDimension(T packet, RegistryKey<World> dimension) {
         if (packet == null || dimension == null)
             throw new IllegalArgumentException();
         channel.send(PacketDistributor.DIMENSION.with(() -> dimension), packet);
@@ -87,8 +87,8 @@ public class NetworkManager {
 
         void handlePacketServer(NetworkEvent.Context context);
 
-        void readFromBuffer(FriendlyByteBuf buffer);
+        void readFromBuffer(PacketBuffer buffer);
 
-        void writeToBuffer(FriendlyByteBuf buffer);
+        void writeToBuffer(PacketBuffer buffer);
     }
 }

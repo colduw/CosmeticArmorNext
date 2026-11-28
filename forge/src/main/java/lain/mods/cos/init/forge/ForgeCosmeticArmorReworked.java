@@ -8,19 +8,20 @@ import lain.mods.cos.impl.client.PlayerRenderHandler;
 import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.network.packet.*;
 import lain.mods.cos.init.ModConstants;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.world.inventory.MenuType;
-import net.minecraftforge.client.ClientRegistry;
+import net.minecraft.inventory.container.ContainerType;
+import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.util.text.event.ClickEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.common.extensions.IForgeContainerType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.RegistryObject;
 import net.minecraftforge.fml.VersionChecker;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -28,14 +29,14 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
 
 import java.net.URI;
+import java.util.Optional;
 
 @Mod(ModConstants.MODID)
 public class ForgeCosmeticArmorReworked {
-    private static final DeferredRegister<MenuType<?>> MENU = DeferredRegister.create(ForgeRegistries.CONTAINERS, ModConstants.MODID);
-    public static final RegistryObject<MenuType<ContainerCosArmor>> typeContainerCosArmor = MENU.register("inventorycosarmor", () -> IForgeMenuType.create(ModObjects.invMan::createContainerClient));
+    private static final DeferredRegister<ContainerType<?>> MENU = DeferredRegister.create(ForgeRegistries.CONTAINERS, ModConstants.MODID);
+    public static final RegistryObject<ContainerType<ContainerCosArmor>> typeContainerCosArmor = MENU.register("inventorycosarmor", () -> IForgeContainerType.create(ModObjects.invMan::createContainerClient));
 
     public static final String SLOT_PLACEBACK = "cosarmor_slot_index";
     protected void checkClientUpdate(ClientPlayerNetworkEvent.LoggedInEvent event) {
@@ -43,8 +44,8 @@ public class ForgeCosmeticArmorReworked {
             return;
         }
 
-        var tempContainer = ModList.get().getModContainerById(ModConstants.MODID);
-        if (tempContainer.isEmpty()) {
+        Optional<? extends ModContainer> tempContainer = ModList.get().getModContainerById(ModConstants.MODID);
+        if (!tempContainer.isPresent()) {
             return;
         }
 
@@ -54,33 +55,35 @@ public class ForgeCosmeticArmorReworked {
             return;
         }
 
-        switch (result.status()) {
-            case AHEAD -> event.getPlayer().displayClientMessage(
-                    new TranslatableComponent("cos.init.update.ahead",
-                            new TextComponent(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                    ), false
-            );
-            case UP_TO_DATE -> event.getPlayer().displayClientMessage(
-                    new TranslatableComponent("cos.init.update.latest",
-                            new TextComponent(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                    ), false
-            );
-            case BETA_OUTDATED, OUTDATED -> event.getPlayer().displayClientMessage(
-                    new TranslatableComponent("cos.init.update.behind",
-                            new TextComponent(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                            new TextComponent(result.target().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                            new TextComponent("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+        switch (result.status) {
+            case AHEAD: event.getPlayer().displayClientMessage(
+                    new TranslationTextComponent("cos.init.update.ahead",
+                            new StringTextComponent(container.getModInfo().getVersion().toString()).withStyle(TextFormatting.LIGHT_PURPLE).withStyle(TextFormatting.BOLD)
+                    ), false);
+            break;
+            case UP_TO_DATE: event.getPlayer().displayClientMessage(
+                    new TranslationTextComponent("cos.init.update.latest",
+                            new StringTextComponent(container.getModInfo().getVersion().toString()).withStyle(TextFormatting.LIGHT_PURPLE).withStyle(TextFormatting.BOLD)
+                    ), false);
+            break;
+            case BETA_OUTDATED:
+            case OUTDATED:
+                event.getPlayer().displayClientMessage(
+                    new TranslationTextComponent("cos.init.update.behind",
+                            new StringTextComponent(container.getModInfo().getVersion().toString()).withStyle(TextFormatting.LIGHT_PURPLE).withStyle(TextFormatting.BOLD),
+                            new StringTextComponent(result.target.toString()).withStyle(TextFormatting.LIGHT_PURPLE).withStyle(TextFormatting.BOLD),
+                            new StringTextComponent("Click here to open the CurseForge page").withStyle(TextFormatting.LIGHT_PURPLE).withStyle(TextFormatting.BOLD)
                                             .withStyle(c->c.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next").toString())))
                             )
-                            .withStyle(ChatFormatting.GOLD), false
-            );
-            case FAILED -> event.getPlayer().displayClientMessage(
-                    new TranslatableComponent("cos.init.update.error",
-                            new TextComponent("check latest.log"), // does NOT store the ex message, only in logs.
-                            new TextComponent("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                            .withStyle(TextFormatting.GOLD), false);
+            break;
+            case FAILED: event.getPlayer().displayClientMessage(
+                    new TranslationTextComponent("cos.init.update.error",
+                            new StringTextComponent("check latest.log"), // does NOT store the ex message, only in logs.
+                            new StringTextComponent("Click here to open the CurseForge page").withStyle(TextFormatting.LIGHT_PURPLE).withStyle(TextFormatting.BOLD)
                                     .withStyle(c->c.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next").toString())))
-                    ).withStyle(ChatFormatting.RED), false
-            );
+                    ).withStyle(TextFormatting.RED), false);
+            break;
         }
     }
 

@@ -9,32 +9,30 @@ import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.packet.PacketSyncCosArmor;
 import lain.mods.cos.impl.network.packet.PacketSyncHiddenFlags;
 import lain.mods.cos.init.forge.ForgeCosmeticArmorReworked;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.command.Commands;
+import net.minecraft.command.arguments.EntityArgument;
+import net.minecraft.entity.item.ItemEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.inventory.EquipmentSlotType;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.nbt.CompressedStreamTools;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.world.GameRules;
+import net.minecraft.world.storage.FolderName;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.minecraftforge.fml.event.server.FMLServerStoppingEvent;
+import net.minecraftforge.fml.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
 import java.io.File;
@@ -107,7 +105,7 @@ public class InventoryManager {
 
     protected static final Random RANDOM = new Random();
 
-    protected final LoadingCache<UUID, InventoryCosArmor> CommonCache = CacheBuilder.newBuilder().build(new CacheLoader<>() {
+    protected final LoadingCache<UUID, InventoryCosArmor> CommonCache = CacheBuilder.newBuilder().build(new CacheLoader<UUID, InventoryCosArmor>() {
 
         @Override
         public InventoryCosArmor load(UUID key) {
@@ -127,7 +125,7 @@ public class InventoryManager {
         return false;
     }
 
-    public ContainerCosArmor createContainerClient(int windowId, Inventory invPlayer, FriendlyByteBuf extraData) {
+    public ContainerCosArmor createContainerClient(int windowId, PlayerInventory invPlayer, PacketBuffer extraData) {
         throw new UnsupportedOperationException();
     }
 
@@ -144,14 +142,14 @@ public class InventoryManager {
     }
 
     protected File getDataFile(UUID uuid) {
-        return new File(ServerLifecycleHooks.getCurrentServer().getWorldPath(LevelResource.PLAYER_DATA_DIR).toFile(), uuid + ".cosarmor");
+        return new File(ServerLifecycleHooks.getCurrentServer().getWorldPath(FolderName.PLAYER_DATA_DIR).toFile(), uuid + ".cosarmor");
     }
 
     private void handlePlayerDrops(LivingDropsEvent event) {
-        if (event.getEntity() instanceof Player) {
+        if (event.getEntity() instanceof PlayerEntity) {
             if (event.getEntityLiving().isEffectiveAi() && !event.getEntity().level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !ModConfigs.CosArmorKeepThroughDeath.get()) {
                 InventoryCosArmor inv = getCosArmorInventory(event.getEntity().getUUID());
-                if (MinecraftForge.EVENT_BUS.post(new CosArmorDeathDrops((Player) event.getEntity(), inv)))
+                if (MinecraftForge.EVENT_BUS.post(new CosArmorDeathDrops((PlayerEntity) event.getEntity(), inv)))
                     return;
                 for (int i = 0; i < inv.getSlots(); i++) {
                     ItemStack stack = inv.getStackInSlot(i).copy();
@@ -181,8 +179,9 @@ public class InventoryManager {
         CommonCache.invalidate(event.getEntity().getUUID());
         getCosArmorInventory(event.getEntity().getUUID());
 
-        if (event.getEntity() instanceof ServerPlayer player) {
-            for (ServerPlayer other : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
+        if (event.getEntity() instanceof ServerPlayerEntity) {
+            ServerPlayerEntity player = (ServerPlayerEntity) event.getEntity();
+            for (ServerPlayerEntity other : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
                 if (other == player)
                     continue;
                 UUID uuid = other.getUUID();
@@ -206,18 +205,18 @@ public class InventoryManager {
     private void handleRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("clearcosarmor").requires(s -> s.hasPermission(2)).executes(s -> {
             int count = 0;
-            ServerPlayer player = s.getSource().getPlayerOrException();
+            ServerPlayerEntity player = s.getSource().getPlayerOrException();
             InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
             for (int i = 0; i < inv.getSlots(); i++)
                 count += inv.extractItem(i, Integer.MAX_VALUE, false).getCount();
 
             final int result = count;
-            s.getSource().sendSuccess(new TranslatableComponent("cos.command.clearcosarmor.success.single", result, player.getDisplayName()), true);
+            s.getSource().sendSuccess(new TranslationTextComponent("cos.command.clearcosarmor.success.single", result, player.getDisplayName()), true);
             return result;
         }).then(Commands.argument("targets", EntityArgument.players()).executes(s -> {
             int count = 0;
-            Collection<ServerPlayer> players = EntityArgument.getPlayers(s, "targets");
-            for (ServerPlayer player : players) {
+            Collection<ServerPlayerEntity> players = EntityArgument.getPlayers(s, "targets");
+            for (ServerPlayerEntity player : players) {
                 InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
                 for (int i = 0; i < inv.getSlots(); i++)
                     count += inv.extractItem(i, Integer.MAX_VALUE, false).getCount();
@@ -225,19 +224,19 @@ public class InventoryManager {
 
             final int result = count;
             if (players.size() == 1)
-                s.getSource().sendSuccess(new TranslatableComponent("cos.command.clearcosarmor.success.single", result, players.iterator().next().getDisplayName()), true);
+                s.getSource().sendSuccess(new TranslationTextComponent("cos.command.clearcosarmor.success.single", result, players.iterator().next().getDisplayName()), true);
             else
-                s.getSource().sendSuccess(new TranslatableComponent("cos.command.clearcosarmor.success.multiple", result, players.size()), true);
+                s.getSource().sendSuccess(new TranslationTextComponent("cos.command.clearcosarmor.success.multiple", result, players.size()), true);
             return result;
         })));
 
         if (!ModConfigs.CosArmorDisableCosHatCommand.get()) {
             event.getDispatcher().register(Commands.literal("coshat").requires(s -> s.hasPermission(0)).executes(s -> {
-                ServerPlayer player = s.getSource().getPlayerOrException();
+                ServerPlayerEntity player = s.getSource().getPlayerOrException();
                 InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
-                ItemStack stack1 = player.getItemBySlot(EquipmentSlot.MAINHAND);
+                ItemStack stack1 = player.getItemBySlot(EquipmentSlotType.MAINHAND);
                 ItemStack stack2 = inv.getStackInSlot(3);
-                player.setItemSlot(EquipmentSlot.MAINHAND, stack2);
+                player.setItemSlot(EquipmentSlotType.MAINHAND, stack2);
                 inv.setStackInSlot(3, stack1);
                 return 0;
             }));
@@ -251,7 +250,7 @@ public class InventoryManager {
             saveInventory(uuid, inv);
     }
 
-    private void handleServerStopping(ServerStoppingEvent event) {
+    private void handleServerStopping(FMLServerStoppingEvent event) {
         ModObjects.logger.debug("Server is stopping... try to save all still loaded CosmeticArmor data");
         CommonCache.asMap().forEach((key, value) -> {
             ModObjects.logger.debug(key);
@@ -266,7 +265,7 @@ public class InventoryManager {
         try {
             File file = getDataFile(uuid);
             if (file.exists()) {
-                CompoundTag fileData = NbtIo.read(file);
+                CompoundNBT fileData = CompressedStreamTools.read(file);
                 if (fileData != null) {
                     inventory.deserializeNBT(fileData);
                 }
@@ -309,7 +308,7 @@ public class InventoryManager {
         if (inventory == Dummy)
             return;
         try {
-            NbtIo.write(inventory.serializeNBT(), getDataFile(uuid));
+            CompressedStreamTools.write(inventory.serializeNBT(), getDataFile(uuid));
         } catch (Throwable t) {
             ModObjects.logger.fatal("Failed to save CosmeticArmor data", t);
         }

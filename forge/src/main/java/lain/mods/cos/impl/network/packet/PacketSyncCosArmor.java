@@ -3,9 +3,9 @@ package lain.mods.cos.impl.network.packet;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.PacketBuffer;
+import net.minecraftforge.fml.network.NetworkEvent;
 
 import java.util.UUID;
 
@@ -41,7 +41,7 @@ public class PacketSyncCosArmor implements NetworkPacket {
     }
 
     @Override
-    public void readFromBuffer(FriendlyByteBuf buffer) {
+    public void readFromBuffer(PacketBuffer buffer) {
         uuid = new UUID(buffer.readLong(), buffer.readLong());
         slot = buffer.readByte();
         isSkinArmor = buffer.readBoolean();
@@ -49,7 +49,7 @@ public class PacketSyncCosArmor implements NetworkPacket {
     }
 
     @Override
-    public void writeToBuffer(FriendlyByteBuf buffer) {
+    public void writeToBuffer(PacketBuffer buffer) {
         buffer.writeLong(uuid.getMostSignificantBits());
         buffer.writeLong(uuid.getLeastSignificantBits());
         buffer.writeByte(slot);

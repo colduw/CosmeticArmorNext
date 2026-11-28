@@ -21,7 +21,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
@@ -104,7 +103,7 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
     }
 
     @Override
-    protected void containerTick() {
+    public void tick() {
         recipeBook.tick();
     }
 
@@ -133,14 +132,15 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
         super.init();
         widthTooNarrow = width < 379;
         recipeBook.init(width, height, mc, widthTooNarrow, menu);
-        leftPos = recipeBook.updateScreenPosition(width, imageWidth);
+        leftPos = recipeBook.updateScreenPosition(widthTooNarrow, width, imageWidth);
         addWidget(recipeBook);
         setInitialFocus(recipeBook);
 
         if (!ModConfigs.CosArmorDisableRecipeBook.get()) {
-            addRenderableWidget(new ImageButton(leftPos + 76, topPos + 27, 20, 18, 0, 0, 19, RECIPE_BUTTON_TEXTURE, button -> {
+            addButton(new ImageButton(leftPos + 76, topPos + 27, 20, 18, 0, 0, 19, RECIPE_BUTTON_TEXTURE, button -> {
+                recipeBook.initVisuals(widthTooNarrow);
                 recipeBook.toggleVisibility();
-                leftPos = recipeBook.updateScreenPosition(width, imageWidth);
+                leftPos = recipeBook.updateScreenPosition(widthTooNarrow, width, imageWidth);
                 ((ImageButton) button).setPosition(leftPos + 76, topPos + 27);
                 buttonClicked = true;
             }));
@@ -149,7 +149,7 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
         InventoryCosArmor inventoryCosArmor = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUUID());
         for (int i = 0; i < 4; i++) {
             int j = 3 - i;
-            addRenderableWidget(new GuiCosArmorToggleButton(leftPos + 97 + 18 * i, topPos + 61, 5, 5, TextComponent.EMPTY, inventoryCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
+            addButton(new GuiCosArmorToggleButton(leftPos + 97 + 18 * i, topPos + 61, 5, 5, TextComponent.EMPTY, inventoryCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
                 InventoryCosArmor inv = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUUID());
                 inv.setSkinArmor(j, !inv.isSkinArmor(j));
                 ((GuiCosArmorToggleButton) button).state = inv.isSkinArmor(j) ? 1 : 0;
@@ -206,8 +206,8 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
     }
 
     private void blit(PoseStack poseStack, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
-        RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        Minecraft.getInstance().getTextureManager().bind(texture);
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         GuiComponent.blit(poseStack, x, y, u, v, width, height, textureWidth, textureHeight);

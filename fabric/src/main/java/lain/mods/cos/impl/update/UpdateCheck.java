@@ -23,7 +23,7 @@ public class UpdateCheck {
 
     private UpdateResult updateResp(String modid) throws IOException, VersionParsingException {
         Optional<ModContainer> modContainer = FabricLoader.getInstance().getModContainer(modid);
-        if (modContainer.isEmpty()) {
+        if (!modContainer.isPresent()) {
             throw new IllegalStateException("Could not find ModContainer for mod " + modid);
         }
 
@@ -33,7 +33,7 @@ public class UpdateCheck {
         }
 
         Optional<ModContainer> optionalMinecraft = FabricLoader.getInstance().getModContainer("minecraft");
-        if (optionalMinecraft.isEmpty()) {
+        if (!optionalMinecraft.isPresent()) {
             throw new IllegalStateException("Could not find Minecraft mod container");
         }
 
@@ -45,7 +45,7 @@ public class UpdateCheck {
 
         // actually reading the thing
         String respStr = httpReq(updateJsonUrlValue.getAsString(), modid, modVersion, mcVersion);
-        JsonObject resp = JsonParser.parseString(respStr).getAsJsonObject();
+        JsonObject resp = new JsonParser().parse(respStr).getAsJsonObject();
         JsonObject promos = resp.getAsJsonObject("promos");
         if (promos == null) {
             throw new IllegalStateException("Could not find version promos for mod " + modid);

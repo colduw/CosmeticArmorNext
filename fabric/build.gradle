@@ -2,8 +2,7 @@ plugins {
     id 'java-library'
     id 'eclipse'
     id 'idea'
-    id 'fabric-loom' version '1.10-SNAPSHOT'
-    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+    id 'fabric-loom' version '0.7-SNAPSHOT'
 }
 
 version = mod_version
@@ -13,7 +12,7 @@ base {
     archivesName = gradle_build_mod_id + "-fabric"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
@@ -29,35 +28,21 @@ repositories {
     }
 
     maven { url = 'https://maven.parchmentmc.org/'}
-
-    exclusiveContent {
-        forRepository {
-            maven { url = "https://api.modrinth.com/maven"}
-        }
-
-        filter {
-            includeGroup "maven.modrinth"
-        }
-    }
 }
 
-loom {
-    accessWidenerPath = file("src/main/resources/${mod_id}.accesswidener")
+minecraft {
+    accessWidener = file("src/main/resources/${mod_id}.accesswidener")
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered() {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${mappings_mc_version}:${mappings_version}@zip")
-    }
+    mappings loom.officialMojangMappings()
 
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     modImplementation "curse.maven:forge-config-api-port-547434:${fabric_forge_config_version}"
     implementation "com.electronwill.night-config:toml:3.9.0"
     implementation "com.electronwill.night-config:core:3.9.0"
-    modImplementation "maven.modrinth:yn9u3ypm:${universal_graves_version}"
 }
 
 tasks.withType(ProcessResources).configureEach {
@@ -93,7 +78,7 @@ tasks.register('apiZip', Jar) {
         include "lain/mods/cos/api/**"
     }
 
-    archiveClassifier = 'api'
+    archiveClassifier.set('api')
 }
 
 artifacts {
@@ -123,22 +108,4 @@ remapJar.doLast {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-}
-
-publishMods {
-    file = remapJar.archiveFile
-    displayName = "${remapJar.archiveFileName.get()}"
-    changelog = file('CHANGELOG.md').text
-    type = STABLE
-    modLoaders.add("fabric")
-    modLoaders.add("quilt")
-
-    curseforge {
-        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
-        projectId = "${curseforge_id}"
-        minecraftVersionList("${curseforge_version_list}")
-        javaVersions.add(JavaVersion.VERSION_17)
-        client = true
-        server = true
-    }
 }

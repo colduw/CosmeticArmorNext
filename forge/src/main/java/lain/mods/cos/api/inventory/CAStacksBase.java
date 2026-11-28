@@ -1,9 +1,9 @@
 package lain.mods.cos.api.inventory;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.nbt.ListNBT;
+import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.items.ItemStackHandler;
 
 import java.util.*;
@@ -18,13 +18,12 @@ import java.util.stream.Collectors;
  * This class extends {@link ItemStackHandler}. <br>
  * <br>
  * CosmeticArmorReworked uses 4 slots. <br>
- * Slot 0-3 are {@link net.minecraft.world.entity.EquipmentSlot#FEET FEET}, {@link net.minecraft.world.entity.EquipmentSlot#LEGS LEGS}, {@link net.minecraft.world.entity.EquipmentSlot#CHEST CHEST}, {@link net.minecraft.world.entity.EquipmentSlot#HEAD HEAD}. <br>
+ * Slot 0-3 are {@link net.minecraft.inventory.EquipmentSlotType#FEET FEET}, {@link net.minecraft.inventory.EquipmentSlotType#LEGS LEGS}, {@link net.minecraft.inventory.EquipmentSlotType#CHEST CHEST}, {@link net.minecraft.inventory.EquipmentSlotType#HEAD HEAD}. <br>
  * <br>
  * For toggling visibilities of other mods, use these methods: <br>
  * {@link #setHidden(String, String, boolean) setHidden}, {@link #isHidden(String, String) isHidden}, {@link #forEachHidden(BiConsumer) forEachHidden}.
  */
 public class CAStacksBase extends ItemStackHandler {
-
     protected final Map<String, Set<String>> hidden = new HashMap<>();
 
     protected boolean[] isSkinArmor;
@@ -39,12 +38,12 @@ public class CAStacksBase extends ItemStackHandler {
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
-        setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
+    public void deserializeNBT(CompoundNBT nbt) {
+        setSize(nbt.contains("Size", Constants.NBT.TAG_INT) ? nbt.getInt("Size") : stacks.size());
 
-        ListTag tagList = nbt.getList("Items", CompoundTag.TAG_COMPOUND);
+        ListNBT tagList = nbt.getList("Items", Constants.NBT.TAG_COMPOUND);
         for (int i = 0; i < tagList.size(); ++i) {
-            CompoundTag itemTags = tagList.getCompound(i);
+            CompoundNBT itemTags = tagList.getCompound(i);
             int slot = itemTags.getInt("Slot");
 
             if (slot >= 0 && slot < stacks.size()) {
@@ -97,15 +96,15 @@ public class CAStacksBase extends ItemStackHandler {
     }
 
     @Override
-    public CompoundTag serializeNBT() {
-        ListTag tagList = new ListTag();
+    public CompoundNBT serializeNBT() {
+        ListNBT tagList = new ListNBT();
         for (int i = 0; i < stacks.size(); ++i) {
             if (!stacks.get(i).isEmpty() || isSkinArmor(i)) {
-                CompoundTag tag = new CompoundTag();
+                CompoundNBT tag = new CompoundNBT();
                 tag.putInt("Slot", i);
 
                 if (!stacks.get(i).isEmpty()) {
-                    tag.put("cosmeticArmorStack", stacks.get(i).save(new CompoundTag()));
+                    tag.put("cosmeticArmorStack", stacks.get(i).save(new CompoundNBT()));
                 }
 
                 if (isSkinArmor(i)) {
@@ -116,7 +115,7 @@ public class CAStacksBase extends ItemStackHandler {
             }
         }
 
-        CompoundTag provider = new CompoundTag();
+        CompoundNBT provider = new CompoundNBT();
         provider.put("Items", tagList);
         provider.putInt("Size", stacks.size());
         // writeUTF limit = a 16-bit unsigned integer = 65535 - Should be enough

@@ -6,10 +6,10 @@ import lain.mods.cos.impl.ModConfigs;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.init.forge.ForgeCosmeticArmorReworked;
-import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.Tag;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.NonNullList;
+import net.minecraftforge.common.util.Constants;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,12 +23,13 @@ public class MixinCorpse {
             return;
         }
 
-        if ((Object) this instanceof CorpseInventoryContainer container) {
+        if ((Object) this instanceof CorpseInventoryContainer) {
+            CorpseInventoryContainer container = (CorpseInventoryContainer)(Object) this;
             if (!container.isEditable()) {
                 return;
             }
 
-            InventoryCosArmor cosArmor = ModObjects.invMan.getCosArmorInventory(( (Inventory) container.getPlayerInventory() ).player.getUUID());
+            InventoryCosArmor cosArmor = ModObjects.invMan.getCosArmorInventory(( (PlayerInventory) container.getPlayerInventory() ).player.getUUID());
             NonNullList<ItemStack> additionalItems = container.getCorpse().getDeath().getAdditionalItems();
 
             for (ItemStack stack : additionalItems) {
@@ -36,7 +37,7 @@ public class MixinCorpse {
                     continue;
                 }
 
-                if (stack.getTag().contains(ForgeCosmeticArmorReworked.SLOT_PLACEBACK, Tag.TAG_INT)) {
+                if (stack.getTag().contains(ForgeCosmeticArmorReworked.SLOT_PLACEBACK, Constants.NBT.TAG_INT)) {
                     int slot = stack.getTag().getInt(ForgeCosmeticArmorReworked.SLOT_PLACEBACK);
 
                     stack.removeTagKey(ForgeCosmeticArmorReworked.SLOT_PLACEBACK);
@@ -50,12 +51,13 @@ public class MixinCorpse {
             additionalItems.removeIf(ItemStack::isEmpty);
         }
 
-        if ((Object) this instanceof CorpseAdditionalContainer container) {
+        if ((Object) this instanceof CorpseAdditionalContainer) {
+            CorpseAdditionalContainer container = (CorpseAdditionalContainer)(Object) this;
             if (!container.isEditable()) {
                 return;
             }
 
-            InventoryCosArmor cosArmor = ModObjects.invMan.getCosArmorInventory(( (Inventory) container.getPlayerInventory() ).player.getUUID());
+            InventoryCosArmor cosArmor = ModObjects.invMan.getCosArmorInventory(( (PlayerInventory) container.getPlayerInventory() ).player.getUUID());
             NonNullList<ItemStack> additionalItems = container.getCorpse().getDeath().getAdditionalItems();
 
             for (ItemStack stack : additionalItems) {
@@ -63,7 +65,7 @@ public class MixinCorpse {
                     continue;
                 }
 
-                if (stack.getTag().contains(ForgeCosmeticArmorReworked.SLOT_PLACEBACK, Tag.TAG_INT)) {
+                if (stack.getTag().contains(ForgeCosmeticArmorReworked.SLOT_PLACEBACK, Constants.NBT.TAG_INT)) {
                     int slot = stack.getTag().getInt(ForgeCosmeticArmorReworked.SLOT_PLACEBACK);
 
                     stack.removeTagKey(ForgeCosmeticArmorReworked.SLOT_PLACEBACK);

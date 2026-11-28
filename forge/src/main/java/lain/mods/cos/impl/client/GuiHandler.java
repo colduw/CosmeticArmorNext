@@ -1,40 +1,37 @@
 package lain.mods.cos.impl.client;
 
-import com.google.common.collect.ImmutableSet;
 import lain.mods.cos.impl.ModConfigs;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.client.gui.*;
 import lain.mods.cos.impl.network.packet.PacketOpenCosArmorInventory;
 import lain.mods.cos.impl.network.packet.PacketOpenNormalInventory;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraft.client.gui.ScreenManager;
+import net.minecraft.client.gui.screen.inventory.ContainerScreen;
+import net.minecraft.client.gui.screen.inventory.CreativeScreen;
+import net.minecraft.client.gui.screen.inventory.InventoryScreen;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 
 import java.util.Set;
 public enum GuiHandler {
     INSTANCE;
 
-    public static final Set<Integer> ButtonIds = ImmutableSet.of(76, 77);
-
     private int lastLeft;
     private boolean lastInventoryOpen;
 
-    private void handleGuiDrawPre(ScreenEvent.DrawScreenEvent.Pre event) {
-        if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
+    private void handleGuiDrawPre(GuiScreenEvent.DrawScreenEvent.Pre event) {
+        if (event.getGui() instanceof ContainerScreen) {
+            ContainerScreen<?> screen = (ContainerScreen<?>) event.getGui();
             if (lastLeft != screen.getGuiLeft()) {
                 int diffLeft = screen.getGuiLeft() - lastLeft;
                 lastLeft = screen.getGuiLeft();
                 screen.children().stream().filter(IShiftingWidget.class::isInstance).map(IShiftingWidget.class::cast).forEach(b -> b.shiftLeft(diffLeft));
             }
-            if (event.getScreen() instanceof CreativeModeInventoryScreen) {
-                boolean isInventoryOpen = ((CreativeModeInventoryScreen) event.getScreen()).getSelectedTab() == CreativeModeTab.TAB_INVENTORY.getId();
+            if (event.getGui() instanceof CreativeScreen) {
+                boolean isInventoryOpen = ((CreativeScreen) event.getGui()).getSelectedTab() == ItemGroup.TAB_INVENTORY.getId();
                 if (lastInventoryOpen != isInventoryOpen) {
                     lastInventoryOpen = isInventoryOpen;
                     screen.children().stream().filter(ICreativeInvWidget.class::isInstance).map(ICreativeInvWidget.class::cast).forEach(b -> b.onSelectedTabChanged(isInventoryOpen));
@@ -43,23 +40,24 @@ public enum GuiHandler {
         }
     }
 
-    private void handleGuiInitPost(ScreenEvent.InitScreenEvent.Post event) {
-        if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
-            lastLeft = screen instanceof CreativeModeInventoryScreen ? 0 : screen.getGuiLeft();
+    private void handleGuiInitPost(GuiScreenEvent.InitGuiEvent.Post event) {
+        if (event.getGui() instanceof ContainerScreen) {
+            ContainerScreen<?> screen = (ContainerScreen<?>) event.getGui();
+            lastLeft = screen instanceof CreativeScreen ? 0 : screen.getGuiLeft();
             lastInventoryOpen = true;
         }
 
-        if (event.getScreen() instanceof InventoryScreen || event.getScreen() instanceof GuiCosArmorInventory) {
-            AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) event.getScreen();
+        if (event.getGui() instanceof InventoryScreen || event.getGui() instanceof GuiCosArmorInventory) {
+            ContainerScreen<?> screen = (ContainerScreen<?>) event.getGui();
 
             if (!ModConfigs.CosArmorGuiButton_Hidden.get()) {
-                event.addListener(new GuiCosArmorButton(
+                event.addWidget(new GuiCosArmorButton(
                         screen.getGuiLeft() + ModConfigs.CosArmorGuiButton_Left.get()/* 65 */,
                         screen.getGuiTop() + ModConfigs.CosArmorGuiButton_Top.get()/* 67 */,
                         10, 10,
-                        event.getScreen() instanceof GuiCosArmorInventory ?
-                                new TranslatableComponent("cos.gui.buttonnormal") :
-                                new TranslatableComponent("cos.gui.buttoncos"),
+                        event.getGui() instanceof GuiCosArmorInventory ?
+                                new TranslationTextComponent("cos.gui.buttonnormal") :
+                                new TranslationTextComponent("cos.gui.buttoncos"),
                         button -> {
                             if (screen instanceof GuiCosArmorInventory) {
                                 InventoryScreen newGui = new InventoryScreen(screen.getMinecraft().player);
@@ -75,24 +73,25 @@ public enum GuiHandler {
                         null));
             }
             if (!ModConfigs.CosArmorToggleButton_Hidden.get()) {
-                event.addListener(new GuiCosArmorToggleButton(
+                event.addWidget(new GuiCosArmorToggleButton(
                         screen.getGuiLeft() + ModConfigs.CosArmorToggleButton_Left.get()/* 59 */,
                         screen.getGuiTop() + ModConfigs.CosArmorToggleButton_Top.get()/* 72 */,
                         5, 5,
-                        TextComponent.EMPTY,
+                        StringTextComponent.EMPTY,
                         PlayerRenderHandler.Disabled ? 1 : 0,
                         button -> {
                             PlayerRenderHandler.Disabled = !PlayerRenderHandler.Disabled;
                             ((GuiCosArmorToggleButton) button).state = PlayerRenderHandler.Disabled ? 1 : 0;
                         }));
             }
-        } else if (event.getScreen() instanceof CreativeModeInventoryScreen screen) {
+        } else if (event.getGui() instanceof CreativeScreen) {
+            CreativeScreen screen = (CreativeScreen) event.getGui();
             if (!ModConfigs.CosArmorCreativeGuiButton_Hidden.get()) {
-                event.addListener(new GuiCosArmorButton(
+                event.addWidget(new GuiCosArmorButton(
                         /*screen.leftPos + */ModConfigs.CosArmorCreativeGuiButton_Left.get()/* 95 */,
                         screen.getGuiTop() + ModConfigs.CosArmorCreativeGuiButton_Top.get()/* 38 */,
                         10, 10,
-                        new TranslatableComponent("cos.gui.buttoncos"),
+                        new TranslationTextComponent("cos.gui.buttoncos"),
                         button -> ModObjects.network.sendToServer(new PacketOpenCosArmorInventory()),
                         (button, isInventoryOpen) -> button.visible = isInventoryOpen));
             }
@@ -106,7 +105,6 @@ public enum GuiHandler {
     }
 
     private void setupGuiFactory() {
-        MenuScreens.register(ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
+        ScreenManager.register(ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
     }
-
 }
