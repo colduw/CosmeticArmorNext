@@ -3,6 +3,7 @@ package lain.mods.cos.api.inventory;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.ItemStackHandler;
 
@@ -40,24 +41,32 @@ public class CAStacksBase extends ItemStackHandler {
 
     @Override
     public void deserializeNBT(HolderLookup.Provider lookup, CompoundTag nbt) {
-        setSize(nbt.getInt("Size").orElse(stacks.size()));
-        nbt.getList("Items").ifPresent(tagList -> {
-            for (int i = 0; i < tagList.size(); i++) {
-                tagList.getCompound(i).ifPresent(itemTags -> itemTags.getInt("Slot").ifPresent(slot -> {
-                    if (slot >= 0 && slot < stacks.size()) {
-                        itemTags.read("cosmeticArmorStack", ItemStack.CODEC).ifPresent(stack -> stacks.set(slot, stack));
+        setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
 
-                        itemTags.getBoolean("isSkinArmor").ifPresent(b -> isSkinArmor[slot] = b);
-                    }
-                }));
+        ListTag tagList = nbt.getList("Items", CompoundTag.TAG_COMPOUND);
+        for (int i = 0; i < tagList.size(); ++i) {
+            CompoundTag itemTags = tagList.getCompound(i);
+            int slot = itemTags.getInt("Slot");
+
+            if (slot >= 0 && slot < stacks.size()) {
+                if (itemTags.contains("cosmeticArmorStack")) {
+                    ItemStack.parse(lookup, itemTags.getCompound("cosmeticArmorStack")).ifPresent(stack -> stacks.set(slot, stack));
+                }
+
+                if (itemTags.contains("isSkinArmor")) {
+                    isSkinArmor[slot] = itemTags.getBoolean("isSkinArmor");
+                }
             }
-        });
+        }
+
         hidden.clear();
-        nbt.getString("Hidden").ifPresent(h -> Arrays.stream(h.split("\0")).forEach(str -> {
+
+        Arrays.stream(nbt.getString("Hidden").split("\0")).forEach(str -> {
             int i = str.indexOf(":");
             if (i != -1)
                 hidden.computeIfAbsent(str.substring(0, i), key -> new HashSet<>()).add(str.substring(i + 1));
-        }));
+        });
+
         onLoad();
     }
 
@@ -90,29 +99,30 @@ public class CAStacksBase extends ItemStackHandler {
 
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider lookup) {
-        ListTag nbtTagList = new ListTag();
-        for (int i = 0; i < stacks.size(); i++) {
-            if (!stacks.get(i).isEmpty() || isSkinArmor[i]) {
-                CompoundTag itemTag = new CompoundTag();
-                itemTag.putInt("Slot", i);
+        ListTag tagList = new ListTag();
+        for (int i = 0; i < stacks.size(); ++i) {
+            if (!stacks.get(i).isEmpty() || isSkinArmor(i)) {
+                CompoundTag tag = new CompoundTag();
+                tag.putInt("Slot", i);
 
                 if (!stacks.get(i).isEmpty()) {
-                    itemTag.store("cosmeticArmorStack", ItemStack.CODEC, stacks.get(i));
-                } 
-
-                if (isSkinArmor[i]) {
-                    itemTag.putBoolean("isSkinArmor", true);
+                    tag.put("cosmeticArmorStack", stacks.get(i).save(lookup));
                 }
 
-                nbtTagList.add(itemTag);
+                if (isSkinArmor(i)) {
+                    tag.putBoolean("isSkinArmor", true);
+                }
+
+                tagList.add(tag);
             }
         }
-        CompoundTag nbt = new CompoundTag();
-        nbt.put("Items", nbtTagList);
-        nbt.putInt("Size", stacks.size());
+
+        CompoundTag provider = new CompoundTag();
+        provider.put("Items", tagList);
+        provider.putInt("Size", stacks.size());
         // writeUTF limit = a 16-bit unsigned integer = 65535 - Should be enough
-        nbt.putString("Hidden", hidden.entrySet().stream().map(entry -> entry.getValue().stream().map(value -> entry.getKey() + ":" + value).collect(Collectors.joining("\0"))).collect(Collectors.joining("\0")));
-        return nbt;
+        provider.putString("Hidden", hidden.entrySet().stream().map(entry -> entry.getValue().stream().map(value -> entry.getKey() + ":" + value).collect(Collectors.joining("\0"))).collect(Collectors.joining("\0")));
+        return provider;
     }
 
     /**

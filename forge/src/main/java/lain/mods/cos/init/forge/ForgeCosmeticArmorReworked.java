@@ -14,8 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.extensions.IForgeMenuType;
-import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.VersionChecker;
@@ -67,7 +68,7 @@ public class ForgeCosmeticArmorReworked {
                                     Component.literal(container.getModInfo().getVersion().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
                                     Component.literal(result.target().toString()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
                                     Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                                            .withStyle(c->c.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next"))))
+                                            .withStyle(c->c.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next").toString())))
                             )
                             .withStyle(ChatFormatting.GOLD), false
             );
@@ -75,20 +76,20 @@ public class ForgeCosmeticArmorReworked {
                     Component.translatable("cos.init.update.error",
                             Component.literal("check latest.log"), // does NOT store the ex message, only in logs.
                             Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                                    .withStyle(c->c.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next"))))
+                                    .withStyle(c->c.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next").toString())))
                     ).withStyle(ChatFormatting.RED), false
             );
         }
     }
 
     public ForgeCosmeticArmorReworked(FMLJavaModLoadingContext context) {
-        BusGroup busGroup = context.getModBusGroup();
+        IEventBus busGroup = context.getModEventBus();
         MENU.register(busGroup);
-        FMLCommonSetupEvent.getBus(busGroup).addListener(this::setup);
-        FMLClientSetupEvent.getBus(busGroup).addListener(this::setupClient);
+        busGroup.addListener(this::setup);
+        busGroup.addListener(this::setupClient);
         if (FMLEnvironment.dist.isClient()) {
-            ClientPlayerNetworkEvent.LoggingIn.BUS.addListener(this::checkClientUpdate);
-            RegisterKeyMappingsEvent.getBus(busGroup).addListener(this::setupKeyMappings);
+            MinecraftForge.EVENT_BUS.addListener(this::checkClientUpdate);
+            busGroup.addListener(this::setupKeyMappings);
             ModConfigs.registerConfigScreen(context);
         }
         

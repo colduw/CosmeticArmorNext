@@ -30,5 +30,5 @@
     "fabric-api": "*",
     "forgeconfigapiport": "*"
   },
-  "accessWidener": "${mod_id}.classtweaker"
+  "accessWidener": "${mod_id}.accesswidener"
 }

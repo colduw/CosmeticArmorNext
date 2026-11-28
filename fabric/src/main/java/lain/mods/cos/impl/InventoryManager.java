@@ -35,9 +35,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -257,13 +254,12 @@ public class InventoryManager {
         }
 
         try {
-            File file;
-            if ((file = getDataFile(uuid)).exists()) {
+            File file = getDataFile(uuid);
+            if (file.exists()) {
                 CompoundTag fileData = NbtIo.read(file.toPath());
-
-                ValueInput cosData = TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), fileData);
-
-                inventory.deserialize(cosData);
+                if (fileData != null) {
+                    inventory.deserialize(server.registryAccess(), fileData);
+                }
             }
         } catch (Throwable t) {
             ModObjects.logger.fatal("Failed to load CosmeticArmor data", t);
@@ -306,11 +302,7 @@ public class InventoryManager {
             return;
         }
         try {
-            TagValueOutput cosData = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, server.registryAccess());
-
-            inventory.serialize(cosData);
-
-            NbtIo.write(cosData.buildResult(), getDataFile(uuid).toPath());
+            NbtIo.write(inventory.serialize(server.registryAccess()), getDataFile(uuid).toPath());
         } catch (Throwable t) {
             ModObjects.logger.fatal("Failed to save CosmeticArmor data", t);
         }

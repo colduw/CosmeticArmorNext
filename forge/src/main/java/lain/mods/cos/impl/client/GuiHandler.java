@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.util.Set;
 public enum GuiHandler {
@@ -96,8 +97,8 @@ public enum GuiHandler {
     }
 
     public void registerEvents() {
-        ScreenEvent.Render.Pre.BUS.addListener(this::handleGuiDrawPre);
-        ScreenEvent.Init.Post.BUS.addListener(this::handleGuiInitPost);
+        MinecraftForge.EVENT_BUS.addListener(this::handleGuiDrawPre);
+        MinecraftForge.EVENT_BUS.addListener(this::handleGuiInitPost);
         setupGuiFactory();
     }
 

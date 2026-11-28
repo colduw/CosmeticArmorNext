@@ -23,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -147,7 +148,7 @@ public class InventoryManager {
         if (event.getEntity() instanceof Player) {
             if (event.getEntity().isEffectiveAi() && !((ServerLevel) event.getEntity().level()).getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !ModConfigs.CosArmorKeepThroughDeath.get()) {
                 InventoryCosArmor inv = getCosArmorInventory(event.getEntity().getUUID());
-                if (CosArmorDeathDrops.BUS.post(new CosArmorDeathDrops((Player) event.getEntity(), inv)))
+                if (MinecraftForge.EVENT_BUS.post(new CosArmorDeathDrops((Player) event.getEntity(), inv)))
                     return;
                 for (int i = 0; i < inv.getSlots(); i++) {
                     ItemStack stack = inv.getStackInSlot(i).copy();
@@ -256,9 +257,10 @@ public class InventoryManager {
         if (inventory == Dummy)
             return;
         try {
-            File file;
-            if ((file = getDataFile(uuid)).exists())
+            File file = getDataFile(uuid);
+            if (file.exists()) {
                 inventory.deserializeNBT(ServerLifecycleHooks.getCurrentServer().registryAccess(), NbtIo.read(file.toPath()));
+            }
         } catch (Throwable t) {
             ModObjects.logger.fatal("Failed to load CosmeticArmor data", t);
         }
@@ -281,12 +283,12 @@ public class InventoryManager {
     }
 
     public void registerEvents() {
-        LivingDropsEvent.BUS.addListener(this::handlePlayerDrops);
-        PlayerLoggedInEvent.BUS.addListener(this::handlePlayerLoggedIn);
-        PlayerLoggedOutEvent.BUS.addListener(this::handlePlayerLoggedOut);
-        PlayerEvent.SaveToFile.BUS.addListener(this::handleSaveToFile);
-        RegisterCommandsEvent.BUS.addListener(this::handleRegisterCommands);
-        ServerStoppingEvent.BUS.addListener(this::handleServerStopping);
+        MinecraftForge.EVENT_BUS.addListener(this::handlePlayerDrops);
+        MinecraftForge.EVENT_BUS.addListener(this::handlePlayerLoggedIn);
+        MinecraftForge.EVENT_BUS.addListener(this::handlePlayerLoggedOut);
+        MinecraftForge.EVENT_BUS.addListener(this::handleSaveToFile);
+        MinecraftForge.EVENT_BUS.addListener(this::handleRegisterCommands);
+        MinecraftForge.EVENT_BUS.addListener(this::handleServerStopping);
     }
 
     public void registerEventsClient() {

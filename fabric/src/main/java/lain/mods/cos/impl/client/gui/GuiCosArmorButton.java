@@ -4,9 +4,8 @@ import lain.mods.cos.impl.ModConfigs;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor;
 
 import java.util.function.BiConsumer;
 
@@ -23,31 +22,33 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         boolean state = isHoveredOrFocused();
         if (state) {
-            graphics.drawCenteredString(Minecraft.getInstance().font, getMessage(), getX() + 4, getY() + height, ARGB.opaque(ModConfigs.CosArmorTextColor.get()));
+            graphics.drawCenteredString(Minecraft.getInstance().font, getMessage(), getX() + 4, getY() + height, FastColor.ARGB32.opaque(ModConfigs.CosArmorTextColor.get()));
         }
 
         switch (ModConfigs.CosArmorButtonStyle.get()) {
             case CUSTOM_COLOR -> {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+                graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
 
                 if (state) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_MASK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7, ARGB.opaque(ModConfigs.CosArmorButtonStyle_Active.get()));
+                    graphics.fill(getX() + 1, getY() + 1, getX() + 7, getY() + 6, FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonStyle_Active.get()));
+                    graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
                 } else {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_MASK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7, ARGB.opaque(ModConfigs.CosArmorButtonStyle_Inactive.get()));
+                    graphics.fill(getX() + 1, getY() + 1, getX() + 7, getY() + 6, FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonStyle_Inactive.get()));
+                    graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
                 }
             }
 
             case GRADIENT -> {
                 if (state) {
-                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ARGB.opaque(ModConfigs.CosArmorButtonActiveGradientStart.get()), ARGB.opaque(ModConfigs.CosArmorButtonActiveGradientEnd.get()));
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonActiveGradientStart.get()), FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonActiveGradientEnd.get()));
+                    graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
                 } else {
-                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ARGB.opaque(ModConfigs.CosArmorButtonInactiveGradientStart.get()), ARGB.opaque(ModConfigs.CosArmorButtonInactiveGradientEnd.get()));
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonInactiveGradientStart.get()), FastColor.ARGB32.opaque(ModConfigs.CosArmorButtonInactiveGradientEnd.get()));
+                    graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
                 }
             }
 
-            default -> graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+            default -> graphics.blit(GuiCosArmorInventory.COSARMOR_BUTTON, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
         }
     }
 

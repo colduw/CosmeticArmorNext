@@ -42,7 +42,7 @@ repositories {
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/${mod_id}.classtweaker")
+    accessWidenerPath = file("src/main/resources/${mod_id}.accesswidener")
 }
 
 dependencies {

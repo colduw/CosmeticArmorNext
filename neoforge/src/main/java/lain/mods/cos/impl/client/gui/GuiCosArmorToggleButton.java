@@ -1,11 +1,9 @@
 package lain.mods.cos.impl.client.gui;
 import lain.mods.cos.impl.ModConfigs;
-import lain.mods.cos.impl.client.ToggleStyles;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor;
 
 public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
 
@@ -20,26 +18,28 @@ public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         switch (ModConfigs.CosArmorToggleStyle.get()) {
             case CUSTOM_COLOR -> {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
 
                 if (state == 0) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_MASK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5, ARGB.opaque(ModConfigs.CosArmorToggleStyle_Inactive.get()));
+                    graphics.fill(getX() + 1, getY() + 1, getX() + 4, getY() + 4, FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleStyle_Inactive.get()));
+                    graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 } else {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_MASK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5, ARGB.opaque(ModConfigs.CosArmorToggleStyle_Active.get()));
+                    graphics.fill(getX() + 1, getY() + 1, getX() + 4, getY() + 4, FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleStyle_Active.get()));
+                    graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 }
             }
 
             case GRADIENT -> {
                 if (state == 0) {
-                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ARGB.opaque(ModConfigs.CosArmorToggleInactiveGradientStart.get()), ARGB.opaque(ModConfigs.CosArmorToggleInactiveGradientEnd.get()));
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleInactiveGradientStart.get()), FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleInactiveGradientEnd.get()));
+                    graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 } else {
-                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ARGB.opaque(ModConfigs.CosArmorToggleActiveGradientStart.get()), ARGB.opaque(ModConfigs.CosArmorToggleActiveGradientEnd.get()));
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                    graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleActiveGradientStart.get()), FastColor.ARGB32.opaque(ModConfigs.CosArmorToggleActiveGradientEnd.get()));
+                    graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 }
             }
 
-            default -> graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+            default -> graphics.blit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
         }
     }
 

@@ -6,11 +6,11 @@ import com.google.common.cache.LoadingCache;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -26,7 +26,7 @@ public enum PlayerRenderHandler {
         }
     });
 
-    public void onExtractPlayerRenderState(AbstractClientPlayer player, PlayerRenderState state, float partialTicks) {
+    public void onExtractPlayerRenderState(AbstractClientPlayer player) {
         Deque<Runnable> queue = cache.getUnchecked(player);
         restoreItems(queue);
         Inventory invPlayer = PlayerInventoryHelper.getPlayerInventory(player);
@@ -53,7 +53,7 @@ public enum PlayerRenderHandler {
         }
     }
 
-    public void onFinishPlayerRenderState(AbstractClientPlayer player, PlayerRenderState state, float partialTicks) {
+    public void onFinishPlayerRenderState(AbstractClientPlayer player) {
         restoreItems(cache.getUnchecked(player));
     }
 
@@ -62,7 +62,7 @@ public enum PlayerRenderHandler {
     }
 
     public void registerEvents() {
-        ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(this::handleLoggedOut);
+        MinecraftForge.EVENT_BUS.addListener(this::handleLoggedOut);
     }
 
     private void restoreItems(Deque<Runnable> queue) {

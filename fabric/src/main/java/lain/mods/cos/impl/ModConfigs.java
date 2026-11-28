@@ -1,6 +1,6 @@
 package lain.mods.cos.impl;
 
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
 import lain.mods.cos.impl.client.ButtonStyles;
 import lain.mods.cos.impl.client.ToggleStyles;
 import lain.mods.cos.init.ModConstants;
@@ -50,7 +50,7 @@ public class ModConfigs {
     public static BooleanValue CosArmorDisableUpdateChecks;
 
     public static void registerConfigs() {
-        ConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.CLIENT, new ModConfigSpec.Builder() {
+        NeoForgeConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.CLIENT, new ModConfigSpec.Builder() {
             {
                 comment("These settings only affects client").push("Client");
                 CosArmorGuiButton_Hidden = comment("Whether or not to hide the button for opening Cosmetic Armor Inventory")
@@ -139,7 +139,7 @@ public class ModConfigs {
                 pop();
             }
         }.build());
-        ConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.COMMON, new ModConfigSpec.Builder() {
+        NeoForgeConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.COMMON, new ModConfigSpec.Builder() {
             {
                 comment("These settings affects both server and client").push("Common");
                 CosArmorKeepThroughDeath = comment("Whether or not to keep items in cosmetic armor slots in the event of player death")

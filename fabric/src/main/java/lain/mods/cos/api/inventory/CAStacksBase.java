@@ -1,11 +1,12 @@
 package lain.mods.cos.api.inventory;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueOutput.ValueOutputList;
 
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -140,28 +141,32 @@ public class CAStacksBase {
         isSkinArmor = new boolean[stacks.size()];
     }
 
-    public void deserialize(ValueInput nbt) {
-        setSize(nbt.getInt("Size").orElse(stacks.size()));
+    public void deserialize(HolderLookup.Provider lookup, CompoundTag nbt) {
+        setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
 
-        nbt.childrenList("Items").ifPresent(tagList -> {
-            for (ValueInput itemTags : tagList) {
-                itemTags.getInt("Slot").ifPresent(slot -> {
-                    if (slot >= 0 && slot < stacks.size()) {
-                        itemTags.read("cosmeticArmorStack", ItemStack.CODEC).ifPresent(stack -> stacks.set(slot, stack));
-                        
-                        isSkinArmor[slot] = itemTags.getBooleanOr("isSkinArmor", false);
-                    }
-                });
+        ListTag tagList = nbt.getList("Items", CompoundTag.TAG_COMPOUND);
+        for (int i = 0; i < tagList.size(); ++i) {
+            CompoundTag itemTags = tagList.getCompound(i);
+            int slot = itemTags.getInt("Slot");
+
+            if (slot >= 0 && slot < stacks.size()) {
+                if (itemTags.contains("cosmeticArmorStack")) {
+                    ItemStack.parse(lookup, itemTags.getCompound("cosmeticArmorStack")).ifPresent(stack -> stacks.set(slot, stack));
+                }
+
+                if (itemTags.contains("isSkinArmor")) {
+                    isSkinArmor[slot] = itemTags.getBoolean("isSkinArmor");
+                }
             }
-        });
+        }
 
         hidden.clear();
 
-        nbt.getString("Hidden").ifPresent(h -> Arrays.stream(h.split("\0")).forEach(str -> {
+        Arrays.stream(nbt.getString("Hidden").split("\0")).forEach(str -> {
             int i = str.indexOf(":");
             if (i != -1)
                 hidden.computeIfAbsent(str.substring(0, i), key -> new HashSet<>()).add(str.substring(i + 1));
-        }));
+        });
 
         onLoad();
     }
@@ -193,28 +198,31 @@ public class CAStacksBase {
         return isSkinArmor[slot];
     }
 
-    public void serialize(ValueOutput provider) {
-        ValueOutputList itemList = provider.childrenList("Items");
-        
-        for (int i = 0; i < stacks.size(); i++) {
-            if (!stacks.get(i).isEmpty() || isSkinArmor[i]) {
-                ValueOutput itemTag = itemList.addChild();
-                itemTag.putInt("Slot", i);
+    public CompoundTag serialize(HolderLookup.Provider lookup) {
+        ListTag tagList = new ListTag();
+        for (int i = 0; i < stacks.size(); ++i) {
+            if (!stacks.get(i).isEmpty() || isSkinArmor(i)) {
+                CompoundTag tag = new CompoundTag();
+                tag.putInt("Slot", i);
 
                 if (!stacks.get(i).isEmpty()) {
-                    itemTag.store("cosmeticArmorStack", ItemStack.CODEC, stacks.get(i));
+                    tag.put("cosmeticArmorStack", stacks.get(i).save(lookup));
                 }
-                    
-                if (isSkinArmor[i]) {
-                    itemTag.putBoolean("isSkinArmor", true);
+
+                if (isSkinArmor(i)) {
+                    tag.putBoolean("isSkinArmor", true);
                 }
+
+                tagList.add(tag);
             }
         }
 
+        CompoundTag provider = new CompoundTag();
+        provider.put("Items", tagList);
         provider.putInt("Size", stacks.size());
-
         // writeUTF limit = a 16-bit unsigned integer = 65535 - Should be enough
         provider.putString("Hidden", hidden.entrySet().stream().map(entry -> entry.getValue().stream().map(value -> entry.getKey() + ":" + value).collect(Collectors.joining("\0"))).collect(Collectors.joining("\0")));
+        return provider;
     }
 
     /**

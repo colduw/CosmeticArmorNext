@@ -1,5 +1,6 @@
 package lain.mods.cos.impl.inventory;
 
+import com.mojang.datafixers.util.Pair;
 import lain.mods.cos.impl.ModObjects;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -9,6 +10,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -19,27 +21,32 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class ContainerCosArmor extends AbstractCraftingMenu {
-
+public class ContainerCosArmor extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
     private static final Map<EquipmentSlot, ResourceLocation> TEXTURE_EMPTY_SLOTS = Map.of(EquipmentSlot.FEET, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS, EquipmentSlot.LEGS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, EquipmentSlot.CHEST, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, EquipmentSlot.HEAD, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET);
     private static final EquipmentSlot[] SLOT_IDS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private final Player player;
 
+    private final CraftingContainer craftingInventory = new TransientCraftingContainer(this, 2, 2);
+    private final ResultContainer craftResultInventory = new ResultContainer();
+
     public ContainerCosArmor(Inventory invPlayer, InventoryCosArmor invCosArmor, Player player, int windowId) {
-        super(ModObjects.getTypeContainerCosArmor(), windowId, 2, 2);
+        super(ModObjects.getTypeContainerCosArmor(), windowId);
 
         this.player = player;
 
         // Crafting
-        this.addResultSlot(player, 154, 28);
-        this.addCraftingGridSlots(98, 18);
+        this.addSlot(new ResultSlot(player, craftingInventory, craftResultInventory, 0, 154, 28));
+        for (int i = 0; i < 2; ++i) {
+            for (int j = 0; j < 2; ++j) {
+                this.addSlot(new Slot(craftingInventory, j + i * 2, 98 + j * 18, 18 + i * 18));
+            }
+        }
 
         // NormalArmor
         for (int k = 0; k < 4; ++k) {
@@ -61,8 +68,8 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
                 @Override
                 @Nullable
                 @OnlyIn(Dist.CLIENT)
-                public ResourceLocation getNoItemIcon() {
-                    return TEXTURE_EMPTY_SLOTS.get(equipmentslottype);
+                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                    return Pair.of(InventoryMenu.BLOCK_ATLAS, TEXTURE_EMPTY_SLOTS.get(equipmentslottype));
                 }
 
                 @Override
@@ -72,14 +79,22 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
 
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.canEquip(equipmentslottype, player);
+                    return player.getEquipmentSlotForItem(stack) == equipmentslottype;
                 }
-
             });
         }
 
         // PlayerInventory & HotBar
-        addStandardInventorySlots(invPlayer, 8, 84);
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 9; ++j) {
+                this.addSlot(new Slot(invPlayer, j + (i + 1) * 9, 8 + j * 18, 84 + i * 18));
+            }
+        }
+
+        // HotBar
+        for (int i = 0; i < 9; ++i) {
+            this.addSlot(new Slot(invPlayer, i, 8 + i * 18, 142));
+        }
 
         // OffHand
         addSlot(new Slot(invPlayer, 40, 77, 62) {
@@ -93,8 +108,8 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
             @Override
             @Nullable
             @OnlyIn(Dist.CLIENT)
-            public ResourceLocation getNoItemIcon() {
-                return InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
+            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
             }
 
         });
@@ -107,8 +122,8 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
                 @Override
                 @Nullable
                 @OnlyIn(Dist.CLIENT)
-                public ResourceLocation getNoItemIcon() {
-                    return TEXTURE_EMPTY_SLOTS.get(equipmentslottype);
+                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                    return Pair.of(InventoryMenu.BLOCK_ATLAS, TEXTURE_EMPTY_SLOTS.get(equipmentslottype));
                 }
 
                 @Override
@@ -118,9 +133,8 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
 
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.canEquip(equipmentslottype, player);
+                    return player.getEquipmentSlotForItem(stack) == equipmentslottype;
                 }
-
             });
         }
     }
@@ -134,7 +148,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
         if (optional.isPresent()) {
             RecipeHolder<CraftingRecipe> recipeholder = optional.get();
             CraftingRecipe craftingrecipe = recipeholder.value();
-            if (p_150551_.setRecipeUsed(serverplayer, recipeholder)) {
+            if (p_150551_.setRecipeUsed(p_379963_, serverplayer, recipeholder)) {
                 ItemStack itemstack1 = craftingrecipe.assemble(craftinginput, p_379963_.registryAccess());
                 if (itemstack1.isItemEnabled(p_379963_.enabledFeatures())) {
                     itemstack = itemstack1;
@@ -149,17 +163,19 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
 
     @Override
     public void slotsChanged(Container inventoryIn) {
-        if (player.level() instanceof ServerLevel level)
-            slotChangedCraftingGrid(this, level, player, craftSlots, resultSlots, null);
+        if (player.level() instanceof ServerLevel level) {
+            slotChangedCraftingGrid(this, level, player, craftingInventory, craftResultInventory, null);
+        }
     }
 
     @Override
     public void removed(Player playerIn) {
         super.removed(playerIn);
 
-        resultSlots.clearContent();
-        if (!playerIn.level().isClientSide)
-            clearContainer(playerIn, craftSlots);
+        craftResultInventory.clearContent();
+        if (!playerIn.level().isClientSide) {
+            clearContainer(playerIn, craftingInventory);
+        }
     }
 
     @Override
@@ -237,17 +253,43 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
 
     @Override
     public boolean canTakeItemForPickAll(ItemStack stack, Slot slotIn) {
-        return slotIn.container != resultSlots && super.canTakeItemForPickAll(stack, slotIn);
+        return slotIn.container != craftResultInventory && super.canTakeItemForPickAll(stack, slotIn);
     }
 
     @Override
-    public Slot getResultSlot() {
-        return slots.getFirst();
+    public void fillCraftSlotsStackedContents(StackedContents itemHelper) {
+        craftingInventory.fillStackedContents(itemHelper);
     }
 
     @Override
-    public List<Slot> getInputGridSlots() {
-        return slots.subList(1, 5);
+    public void clearCraftingContent() {
+        craftResultInventory.clearContent();
+        craftingInventory.clearContent();
+    }
+
+    @Override
+    public boolean recipeMatches(RecipeHolder<CraftingRecipe> recipe) {
+        return recipe.value().matches(craftingInventory.asCraftInput(), player.level());
+    }
+
+    @Override
+    public int getResultSlotIndex() {
+        return 0;
+    }
+
+    @Override
+    public int getGridWidth() {
+        return craftingInventory.getWidth();
+    }
+
+    @Override
+    public int getGridHeight() {
+        return craftingInventory.getHeight();
+    }
+
+    @Override
+    public int getSize() {
+        return 5;
     }
 
     @Override
@@ -256,8 +298,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
     }
 
     @Override
-    protected Player owner() {
-        return player;
+    public boolean shouldMoveToInventory(int slotIndex) {
+        return slotIndex != getResultSlotIndex();
     }
-
 }

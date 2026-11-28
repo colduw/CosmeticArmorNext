@@ -8,9 +8,6 @@ import java.util.EnumMap;
 import java.util.OptionalInt;
 
 public class PlayerInventoryHelper {
-
-    private static final EnumMap<EquipmentSlot, OptionalInt> known = new EnumMap<>(EquipmentSlot.class);
-
     static {
         for (EquipmentSlot s : EquipmentSlot.values())
             getPlayerEquipmentSlotIndex(s);
@@ -21,13 +18,10 @@ public class PlayerInventoryHelper {
     }
 
     public static OptionalInt getPlayerEquipmentSlotIndex(EquipmentSlot equipmentSlot) {
-        return known.computeIfAbsent(equipmentSlot, s -> {
-            for (int i : Inventory.EQUIPMENT_SLOT_MAPPING.keySet()) {
-                if (Inventory.EQUIPMENT_SLOT_MAPPING.get(i) == s)
-                    return OptionalInt.of(i);
-            }
-            return OptionalInt.empty();
-        });
+        return switch (equipmentSlot.getType()) {
+            case EquipmentSlot.Type.HUMANOID_ARMOR -> OptionalInt.of(Inventory.INVENTORY_SIZE + equipmentSlot.getIndex());
+            case EquipmentSlot.Type.HAND -> OptionalInt.of(Inventory.SLOT_OFFHAND);
+            default -> OptionalInt.empty();
+        };
     }
-
 }
