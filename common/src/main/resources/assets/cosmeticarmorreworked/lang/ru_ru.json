@@ -67,6 +67,8 @@
   "cos.config.CosArmorToggleStyle_Active.tooltip": "Цвет кнопки переключения в активном состоянии, применяется только при использовании параметра CUSTOM_COLOR.\n По умолчанию: 15790320\n Диапазон: 0 ~ 16777215",
   "cos.config.CosArmorToggleStyle_Inactive": "Кнопка переключения неактивного цвета",
   "cos.config.CosArmorToggleStyle_Inactive.tooltip": "Цвет кнопки переключения, когда она неактивна; применяется только при использовании параметра CUSTOM_COLOR.\n По умолчанию: 2894892\n Диапазон: 0 ~ 16777215",
+  "cos.config.CosArmorVerticalSlots": "Используйте вертикальные колонки",
+  "cos.config.CosArmorVerticalSlots.tooltip": "Отображать ли слоты для косметической брони вертикально или нет",
   "cos.gui.buttoncos": "Косметическая броня",
   "cos.gui.buttonnormal": "Нормальный",
   "cos.init.update.ahead": "Эта версия Cosmetic Armor Next (%s) опережает как последнюю, так и рекомендованную версии.",
