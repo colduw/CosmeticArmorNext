@@ -67,6 +67,8 @@
   "cos.config.CosArmorToggleStyle_Active.tooltip": "トグルボタンがアクティブなときのカラー。CUSTOM_COLORが使用されている場合にのみ適用されます。\n デフォルト: 15790320\n 範囲: 0 ~ 16777215",
   "cos.config.CosArmorToggleStyle_Inactive": "トグルボタンの非アクティブ色",
   "cos.config.CosArmorToggleStyle_Inactive.tooltip": "トグルボタンが非アクティブ時の色。CUSTOM_COLORが使用されている場合にのみ適用されます。\n デフォルト: 2894892\n 範囲: 0 ~ 16777215",
+  "cos.config.CosArmorVerticalSlots": "縦列を使用する",
+  "cos.config.CosArmorVerticalSlots.tooltip": "装飾用アーマーのスロットを縦に表示するかどうか",
   "cos.gui.buttoncos": "化粧用アーマー",
   "cos.gui.buttonnormal": "普通",
   "cos.init.update.ahead": "このバージョンのCosmetic Armor Next（%s）は、最新バージョンと推奨バージョンの両方よりも優れています。",
