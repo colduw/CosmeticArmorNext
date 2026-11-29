@@ -1,8 +1,4 @@
-# [v2] - 2026.11.28
+# [v3] - tbd
 
-Hotfix for v1
-- Allow older versions of Minecraft on Fabric builds
-
-# [v1] - 2026.11.28
-
-Backported from v7 and origin 1.20.1
+- Add option to render cosmetic armor slots vertically
+    - Set `CosArmorVerticalSlots` to `true` to render them vertically
