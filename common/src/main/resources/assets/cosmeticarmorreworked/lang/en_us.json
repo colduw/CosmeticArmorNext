@@ -67,6 +67,8 @@
   "cos.config.CosArmorToggleStyle_Active.tooltip": "Color of the Toggle Button when it's active, only applied if CUSTOM_COLOR is used\n Default: 15790320\n Range: 0 ~ 16777215",
   "cos.config.CosArmorToggleStyle_Inactive": "Toggle Button Inactive Color",
   "cos.config.CosArmorToggleStyle_Inactive.tooltip": "Color of the Toggle Button when it's not active, only applied if CUSTOM_COLOR is used\n Default: 2894892\n Range: 0 ~ 16777215",
+  "cos.config.CosArmorVerticalSlots": "Use Vertical Columns",
+  "cos.config.CosArmorVerticalSlots.tooltip": "Whether or not to show the cosmetic armor slots vertically or not",
   "cos.gui.buttoncos": "Cosmetic Armor",
   "cos.gui.buttonnormal": "Normal",
   "cos.init.update.ahead": "This version of Cosmetic Armor Next (%s) is ahead of both the latest and the recommended versions.",
