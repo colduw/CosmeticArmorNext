@@ -67,6 +67,8 @@
   "cos.config.CosArmorToggleStyle_Active.tooltip": "A váltógomb színe aktív állapotban, csak akkor érvényes, ha a CUSTOM_COLOR van használatban.\n Alapértelmezett: 15790320\n Hatótávolság: 0 ~ 16777215",
   "cos.config.CosArmorToggleStyle_Inactive": "Váltógomb inaktív színe",
   "cos.config.CosArmorToggleStyle_Inactive.tooltip": "A kapcsoló színe, amikor nem aktív, csak akkor érvényes, ha a CUSTOM_COLOR van használatban.\n Alapértelmezett: 2894892\n Hatótávolság: 0 ~ 16777215",
+  "cos.config.CosArmorVerticalSlots":"Függőleges oszlopok használata",
+  "cos.config.CosArmorVerticalSlots.tooltip": "Függőlegesen jelenjenek-e meg a kozmetikai páncél nyílásai",
   "cos.gui.buttoncos": "Kozmetikai páncél",
   "cos.gui.buttonnormal": "Normál",
   "cos.init.update.ahead": "A Cosmetic Armor Next (%s) ezen verziója megelőzi mind a legújabb, mind az ajánlott verziót.",
