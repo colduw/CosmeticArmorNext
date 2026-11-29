@@ -1,6 +1,7 @@
 package lain.mods.cos.impl.inventory;
 
 import com.mojang.datafixers.util.Pair;
+import lain.mods.cos.impl.ModConfigs;
 import lain.mods.cos.impl.ModObjects;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -94,8 +95,13 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
             this.addSlot(new Slot(invPlayer, i, 8 + i * 18, 142));
         }
 
+        int offHandX = 77;
+        if (player.level.isClientSide() && ModConfigs.CosArmorVerticalSlots.get()) {
+            offHandX = 98;
+        }
+
         // OffHand
-        addSlot(new Slot(invPlayer, 40, 77, 62) {
+        addSlot(new Slot(invPlayer, 40, offHandX, 62) {
             @Override
             public void set(ItemStack stack) {
                 ItemStack copy = getItem();
@@ -115,8 +121,16 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
         // CosmeticArmor
         for (int i = 0; i < 4; i++) {
             final EquipmentSlot equipmentslottype = SLOT_IDS[i];
-            addSlot(new Slot(invCosArmor, 3 - i, 98 + i * 18, 62) {
 
+            int slotXPosition = 98 + i * 18;
+            int slotYPosition = 62;
+
+            if (player.level.isClientSide() && ModConfigs.CosArmorVerticalSlots.get()) {
+                slotXPosition = 77;
+                slotYPosition = 8 + i * 18;
+            }
+
+            addSlot(new Slot(invCosArmor, 3 - i, slotXPosition, slotYPosition) {
                 @Override
                 @Nullable
                 @OnlyIn(Dist.CLIENT)

@@ -1,3 +1,4 @@
-# [v1] - 2026.11.28
+# [v2] - tbd
 
-Backported from v7 and origin 1.19.2
+- Add option to render cosmetic armor slots vertically
+    - Set `CosArmorVerticalSlots` to `true` to render them vertically
