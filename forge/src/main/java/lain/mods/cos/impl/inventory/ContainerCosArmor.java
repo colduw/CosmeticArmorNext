@@ -1,5 +1,6 @@
 package lain.mods.cos.impl.inventory;
 
+import lain.mods.cos.impl.ModConfigs;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -18,11 +19,25 @@ public class ContainerCosArmor extends ContainerPlayer {
     public ContainerCosArmor(InventoryPlayer invPlayer, InventoryCosArmor invCosArmor, EntityPlayer player) {
         super(invPlayer, !player.world.isRemote, player);
 
+        // OffHand
+        if (player.world.isRemote && ModConfigs.CosArmorVerticalSlots) {
+            inventorySlots.get(45).xPos = 98;
+        }
+
         // CosmeticArmor
         for (int i = 0; i < 4; i++) {
             final EntityEquipmentSlot equipmentslottype = SLOT_IDS[i];
             final int j = i;
-            addSlotToContainer(new Slot(invCosArmor, 3 - i, 98 + i * 18, 62) {
+
+            int slotXPosition = 98 + i * 18;
+            int slotYPosition = 62;
+
+            if (player.world.isRemote && ModConfigs.CosArmorVerticalSlots) {
+                slotXPosition = 77;
+                slotYPosition = 8 + i * 18;
+            }
+
+            addSlotToContainer(new Slot(invCosArmor, 3 - i, slotXPosition, slotYPosition) {
                 @Override
                 public int getSlotStackLimit() {
                     return 1;

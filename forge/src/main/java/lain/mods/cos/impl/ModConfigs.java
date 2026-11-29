@@ -126,6 +126,10 @@ public class ModConfigs {
     @Config.RangeInt(min = 0, max = 0xFFFFFF)
     public static int CosArmorCraftingTextColor = 0x404040;
 
+    @Config.Comment("Whether or not to show the cosmetic armor slots vertically or not")
+    @Config.LangKey("cos.config.CosArmorVerticalSlots")
+    public static boolean CosArmorVerticalSlots = false;
+
     @Config.Comment("Whether or not to keep items in cosmetic armor slots in the event of player death")
     @Config.LangKey("cos.config.CosArmorKeepThroughDeath")
     public static boolean CosArmorKeepThroughDeath = false;

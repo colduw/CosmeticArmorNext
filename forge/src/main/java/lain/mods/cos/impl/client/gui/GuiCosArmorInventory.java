@@ -65,8 +65,8 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
             drawGuiContainerBackgroundLayer(partialTicks, mouseX, mouseY);
             recipeBook.render(mouseX, mouseY, partialTicks);
         } else {
-            super.drawScreen(mouseX, mouseY, partialTicks);
             recipeBook.render(mouseX, mouseY, partialTicks);
+            super.drawScreen(mouseX, mouseY, partialTicks);
             recipeBook.renderGhostRecipe(guiLeft, guiTop, false, partialTicks);
         }
 
@@ -82,8 +82,21 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
         int j = getGuiTop();
         lblit(INVENTORY, i, j, 0, 0, xSize, ySize, 256, 256);
         for (int k = 0; k < 4; k++) {
-            lblit(SLOT, guiLeft + 97 + k * 18, guiTop + 61, 0, 0, 18, 18, 18, 18);
+            int slotXPosition = i + 97 + k * 18;
+            int slotYPosition = j + 61;
+
+            if (ModConfigs.CosArmorVerticalSlots) {
+                slotXPosition = i + 76;
+                slotYPosition = j + 7 + k * 18;
+            }
+
+            lblit(SLOT, slotXPosition, slotYPosition, 0, 0, 18, 18, 18, 18);
         }
+
+        if (ModConfigs.CosArmorVerticalSlots) {
+            lblit(SLOT, i + 97, j + 61, 0, 0, 18, 18, 18, 18);
+        }
+
         if (useMousePos) {
             oldMouseX = (float) mouseX;
             oldMouseY = (float) mouseY;
@@ -126,13 +139,30 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
         guiLeft = recipeBook.updateScreenPosition(widthTooNarrow, width, xSize);
 
         if (!ModConfigs.CosArmorDisableRecipeBook) {
-            addButton(new GuiButtonImage(777, getGuiLeft() + 76, getGuiTop() + 27, 20, 18, 0, 0, 19, RECIPE_BUTTON_TEXTURE));
+            int recipeBookX = getGuiLeft() + 76;
+            int recipeBookY = getGuiTop() + 27;
+
+            if (ModConfigs.CosArmorVerticalSlots) {
+                recipeBookX = getGuiLeft() + 123;
+                recipeBookY = getGuiTop() + 61;
+            }
+
+            addButton(new GuiButtonImage(777, recipeBookX, recipeBookY, 20, 18, 0, 0, 19, RECIPE_BUTTON_TEXTURE));
         }
 
         InventoryCosArmor inventoryCosArmor = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUniqueID());
         for (int i = 0; i < 4; i++) {
             int j = 3 - i;
-            addButton(new GuiCosArmorToggleButton(444 + j, getGuiLeft() + 97 + 18 * i, getGuiTop() + 61, 5, 5, "", inventoryCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
+
+            int togglePosX = getGuiLeft() + 97 + 18 * i;
+            int togglePosY = getGuiTop() + 61;
+
+            if (ModConfigs.CosArmorVerticalSlots) {
+                togglePosX = getGuiLeft() + 76;
+                togglePosY = getGuiTop() + 7 + i * 18;
+            }
+
+            addButton(new GuiCosArmorToggleButton(444 + j, togglePosX, togglePosY, 5, 5, "", inventoryCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
                 InventoryCosArmor inv = ModObjects.invMan.getCosArmorInventoryClient(mc.player.getUniqueID());
                 inv.setSkinArmor(j, !inv.isSkinArmor(j));
                 ((GuiCosArmorToggleButton) button).state = inv.isSkinArmor(j) ? 1 : 0;
@@ -149,7 +179,16 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
             recipeBook.toggleVisibility();
 
             guiLeft = recipeBook.updateScreenPosition(widthTooNarrow, width, xSize);
-            ((GuiButtonImage) button).setPosition(getGuiLeft() + 76, getGuiTop() + 27);
+
+            int recipeBookX = getGuiLeft() + 76;
+            int recipeBookY = getGuiTop() + 27;
+
+            if (ModConfigs.CosArmorVerticalSlots) {
+                recipeBookX = getGuiLeft() + 123;
+                recipeBookY = getGuiTop() + 61;
+            }
+
+            ((GuiButtonImage) button).setPosition(recipeBookX, recipeBookY);
             buttonClicked = true;
         }
     }
