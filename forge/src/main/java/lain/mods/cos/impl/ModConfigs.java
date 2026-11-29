@@ -351,6 +351,11 @@ public class ModConfigs {
             clientLayout.addChild(SpacerElement.height(15));
             clientLayout.addChild(CosArmorDisableUpdateChecksBox);
 
+            // CosArmorVerticalSlots
+            Checkbox CosArmorVerticalSlotsBox = createCheckbox(CosArmorVerticalSlots, "cos.config.CosArmorVerticalSlots", maxWidth);
+            clientLayout.addChild(SpacerElement.height(15));
+            clientLayout.addChild(CosArmorVerticalSlotsBox);
+
             // ButtonStyling
             Button goToButtonStylingMenu = Button.builder(Component.translatable("cosmeticarmorreworked.configuration.ButtonStyling"), button -> this.minecraft.setScreen(new ButtonStylingMenu(this)))
                     .width(100)
