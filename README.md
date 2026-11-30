@@ -37,10 +37,10 @@ A fork of [Cosmetic Armor Reworked](https://www.curseforge.com/minecraft/mc-mods
 
 Corpse Compatibility:
 
-![Corpse Compatibility](./.github/docs/corpse-compatibility.gif)
+![Corpse Compatibility](./.github/docs/corpse-compatibility.avif)
 
 GraveStone Compatibility:
 
-![GraveStone Compatibility](./.github/docs/gravestone-compatibility.gif)
+![GraveStone Compatibility](./.github/docs/gravestone-compatibility.avif)
 
 The original [Cosmetic Armor Reworked](https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-reworked) is licensed under [MMPL](https://github.com/zlainsama/CosmeticArmorReworked/blob/master/LICENSE.txt). This project is not affiliated with, or endorsed by [LainMI](https://github.com/zlainsama).
