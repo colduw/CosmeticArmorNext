@@ -67,6 +67,8 @@
   "cos.config.CosArmorToggleStyle_Active.tooltip": "Couleur du bouton bascule lorsqu'il est actif, appliquée uniquement si CUSTOM_COLOR est utilisé.\n Défaut: 15790320\n Gamme: 0 ~ 16777215",
   "cos.config.CosArmorToggleStyle_Inactive": "Couleur inactive du bouton bascule",
   "cos.config.CosArmorToggleStyle_Inactive.tooltip": "Couleur du bouton bascule lorsqu'il est inactif, appliquée uniquement si CUSTOM_COLOR est utilisé.\n Défaut: 2894892\n Gamme: 0 ~ 16777215",
+  "cos.config.CosArmorVerticalSlots": "Utilisez des colonnes verticales",
+  "cos.config.CosArmorVerticalSlots.tooltip": "Faut-il afficher les emplacements d'armure cosmétique verticalement ou non",
   "cos.gui.buttoncos": "Armure cosmétique",
   "cos.gui.buttonnormal": "Normale",
   "cos.init.update.ahead": "Cette version de Cosmetic Armor Next (%s) est en avance sur la dernière version et sur les versions recommandées.",

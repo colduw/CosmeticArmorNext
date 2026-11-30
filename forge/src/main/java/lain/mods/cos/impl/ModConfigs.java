@@ -49,6 +49,8 @@ public class ModConfigs {
     public static IntValue CosArmorTextColor;
     public static IntValue CosArmorCraftingTextColor;
 
+    public static BooleanValue CosArmorVerticalSlots;
+
     public static BooleanValue CosArmorKeepThroughDeath;
     public static BooleanValue CosArmorDisableRecipeBook;
     public static BooleanValue CosArmorDisableCosHatCommand;
@@ -94,6 +96,9 @@ public class ModConfigs {
                 CosArmorDisableUpdateChecks = comment("Whether or not to disable the update check messages whenever a world is joined")
                         .translation("cos.config.CosArmorDisableUpdateChecks")
                         .define("CosArmorDisableUpdateChecks", false);
+                CosArmorVerticalSlots = comment("Whether or not to show the cosmetic armor slots vertically or not")
+                        .translation("cos.config.CosArmorVerticalSlots")
+                        .define("CosArmorVerticalSlots", false);
 
                     comment("Button Styling").push("ButtonStyling");
                     CosArmorToggleStyle = comment("Style of the Toggle Buttons")
@@ -339,6 +344,16 @@ public class ModConfigs {
                     .build();
             clientLayout.addChild(SpacerElement.height(15));
             clientLayout.addChild(CosArmorDisableUpdateChecksBox);
+
+            // CosArmorVerticalSlots
+            Checkbox CosArmorVerticalSlotsBox = Checkbox.builder(Component.translatable("cos.config.CosArmorVerticalSlots"), this.font)
+                    .selected(CosArmorVerticalSlots.get())
+                    .onValueChange((btn, value) -> CosArmorVerticalSlots.set(value))
+                    .tooltip(Tooltip.create(Component.translatable("cos.config.CosArmorVerticalSlots.tooltip")))
+                    .maxWidth(maxWidth - 40)
+                    .build();
+            clientLayout.addChild(SpacerElement.height(15));
+            clientLayout.addChild(CosArmorVerticalSlotsBox);
 
             // ButtonStyling
             Button goToButtonStylingMenu = Button.builder(Component.translatable("cosmeticarmorreworked.configuration.ButtonStyling"), button -> this.minecraft.setScreen(new ButtonStylingMenu(this)))
