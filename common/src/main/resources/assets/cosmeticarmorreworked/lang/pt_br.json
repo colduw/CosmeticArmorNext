@@ -67,6 +67,8 @@
   "cos.config.CosArmorToggleStyle_Active.tooltip": "Cor do botão de alternância quando ele está ativo, aplicada somente se CUSTOM_COLOR for usado.\n Padrão: 15790320\n Faixa: 0 ~ 16777215",
   "cos.config.CosArmorToggleStyle_Inactive": "Botão de alternância Cor inativa",
   "cos.config.CosArmorToggleStyle_Inactive.tooltip": "Cor do botão de alternância quando ele não está ativo; essa cor só se aplica se a opção CUSTOM_COLOR for usada.\n Padrão: 2894892\n Faixa: 0 ~ 16777215",
+  "cos.config.CosArmorVerticalSlots": "Use colunas verticais",
+  "cos.config.CosArmorVerticalSlots.tooltip": "Exibir ou não os espaços para armaduras cosméticas na vertical.",
   "cos.gui.buttoncos": "Armadura cosmética",
   "cos.gui.buttonnormal": "Normal",
   "cos.init.update.ahead": "Esta versão do Cosmetic Armor Next (%s) está à frente tanto da versão mais recente quanto da versão recomendada.",

@@ -1,5 +1,6 @@
 package lain.mods.cos.impl.inventory;
 
+import lain.mods.cos.impl.ModConfigs;
 import lain.mods.cos.impl.ModObjects;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -81,9 +82,13 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
         // PlayerInventory & HotBar
         addStandardInventorySlots(invPlayer, 8, 84);
 
-        // OffHand
-        addSlot(new Slot(invPlayer, 40, 77, 62) {
+        int offHandX = 77;
+        if (player.level().isClientSide() && ModConfigs.CosArmorVerticalSlots.get()) {
+            offHandX = 98;
+        }
 
+        // OffHand
+        addSlot(new Slot(invPlayer, 40, offHandX, 62) {
             @Override
             public void setByPlayer(ItemStack pNewStack, ItemStack pOldStack) {
                 player.onEquipItem(EquipmentSlot.OFFHAND, pOldStack, pNewStack);
@@ -102,8 +107,16 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
         // CosmeticArmor
         for (int i = 0; i < 4; i++) {
             final EquipmentSlot equipmentslottype = SLOT_IDS[i];
-            addSlot(new Slot(invCosArmor, 3 - i, 98 + i * 18, 62) {
 
+            int slotXPosition = 98 + i * 18;
+            int slotYPosition = 62;
+
+            if (player.level().isClientSide() && ModConfigs.CosArmorVerticalSlots.get()) {
+                slotXPosition = 77;
+                slotYPosition = 8 + i * 18;
+            }
+
+            addSlot(new Slot(invCosArmor, 3 - i, slotXPosition, slotYPosition) {
                 @Override
                 @Nullable
                 @OnlyIn(Dist.CLIENT)
