@@ -67,6 +67,8 @@
   "cos.config.CosArmorToggleStyle_Active.tooltip": "Culoarea butonului de comutare atunci când este activ, se aplică numai dacă se folosește CUSTOM_COLOR\n Implicit: 15790320\n Gamă: 0 ~ 16777215",
   "cos.config.CosArmorToggleStyle_Inactive": "Culoare inactivă a butonului de comutare",
   "cos.config.CosArmorToggleStyle_Inactive.tooltip": "Culoarea butonului de comutare atunci când nu este activ, se aplică numai dacă se folosește CUSTOM_COLOR\n Implicit: 2894892\n Gamă: 0 ~ 16777215",
+  "cos.config.CosArmorVerticalSlots": "Utilizați coloane verticale",
+  "cos.config.CosArmorVerticalSlots.tooltip": "Dacă se afișează sau nu sloturile pentru armură cosmetică pe verticală",
   "cos.gui.buttoncos": "Armură cosmetică",
   "cos.gui.buttonnormal": "Normal",
   "cos.init.update.ahead": "Această versiune de Cosmetic Armor Next (%s) este superioară atât versiunii celei mai recente, cât și versiunii recomandate.",
