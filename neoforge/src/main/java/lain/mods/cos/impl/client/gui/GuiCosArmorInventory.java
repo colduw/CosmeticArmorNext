@@ -65,7 +65,16 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
         InventoryCosArmor invCosArmor = ModObjects.invMan.getCosArmorInventoryClient(minecraft.player.getUUID());
         for (int i = 0; i < 4; i++) {
             int j = 3 - i;
-            addRenderableWidget(new GuiCosArmorToggleButton(leftPos + 97 + 18 * i, topPos + 61, 5, 5, Component.empty(), invCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
+
+            int togglePosX = leftPos + 97 + 18 * i;
+            int togglePosY = topPos + 61;
+
+            if (ModConfigs.CosArmorVerticalSlots.get()) {
+                togglePosX = leftPos + 76;
+                togglePosY = topPos + 7 + i * 18;
+            }
+
+            addRenderableWidget(new GuiCosArmorToggleButton(togglePosX, togglePosY, 5, 5, Component.empty(), invCosArmor.isSkinArmor(j) ? 1 : 0, button -> {
                 InventoryCosArmor inv = ModObjects.invMan.getCosArmorInventoryClient(minecraft.player.getUUID());
                 inv.setSkinArmor(j, !inv.isSkinArmor(j));
                 ((GuiCosArmorToggleButton) button).state = inv.isSkinArmor(j) ? 1 : 0;
@@ -76,7 +85,15 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
 
     @Override
     protected ScreenPosition getRecipeBookButtonPosition() {
-        return new ScreenPosition(leftPos + 76, topPos + 27);
+        int recipeBookX = 76;
+        int recipeBookY = 27;
+
+        if (ModConfigs.CosArmorVerticalSlots.get()) {
+            recipeBookX = 123;
+            recipeBookY = 61;
+        }
+
+        return new ScreenPosition(leftPos + recipeBookX, topPos + recipeBookY);
     }
 
     @Override
@@ -113,8 +130,21 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
         int j = topPos;
         graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY, i, j, 0, 0, imageWidth, imageHeight, 256, 256);
         for (int k = 0; k < 4; k++) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SLOT, getGuiLeft() + 97 + k * 18, getGuiTop() + 61, 0, 0, 18, 18, 18, 18);
+            int slotXPosition = i + 97 + k * 18;
+            int slotYPosition = j + 61;
+
+            if (ModConfigs.CosArmorVerticalSlots.get()) {
+                slotXPosition = i + 76;
+                slotYPosition = j + 7 + k * 18;
+            }
+
+            graphics.blit(RenderPipelines.GUI_TEXTURED, SLOT, slotXPosition, slotYPosition, 0, 0, 18, 18, 18, 18);
         }
+
+        if (ModConfigs.CosArmorVerticalSlots.get()) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, SLOT, i + 97, j + 61, 0, 0, 18, 18, 18, 18);
+        }
+
         if (useMousePos) {
             oldMouseX = (float) mouseX;
             oldMouseY = (float) mouseY;

@@ -67,6 +67,8 @@
   "cos.config.CosArmorToggleStyle_Active.tooltip": "Färg på växlingsknappen när den är aktiv, tillämpas endast om CUSTOM_COLOR används\n Standard: 15790320\n Räckvidd: 0 ~ 16777215",
   "cos.config.CosArmorToggleStyle_Inactive": "Växla-knapp Inaktiv färg",
   "cos.config.CosArmorToggleStyle_Inactive.tooltip": "Färgen på växlingsknappen när den inte är aktiv, tillämpas endast om CUSTOM_COLOR används\n Standard: 2894892\n Räckvidd: 0 ~ 16777215",
+  "cos.config.CosArmorVerticalSlots": "Använd vertikala kolumner",
+  "cos.config.CosArmorVerticalSlots.tooltip": "Huruvida de kosmetiska rustningsplatserna ska visas vertikalt eller inte",
   "cos.gui.buttoncos": "Kosmetisk rustning",
   "cos.gui.buttonnormal": "Normal",
   "cos.init.update.ahead": "Den här versionen av Cosmetic Armor Next (%s) ligger före både den senaste och den rekommenderade versionen.",
