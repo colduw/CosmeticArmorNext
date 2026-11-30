@@ -2,8 +2,29 @@
 
 Source is available on each individual branch, see them here:
 
-| [1.21.6](https://github.com/colduw/CosmeticArmorNext/tree/1.21.6) | [1.21.7](https://github.com/colduw/CosmeticArmorNext/tree/1.21.7) | [1.21.8](https://github.com/colduw/CosmeticArmorNext/tree/1.21.8) | [1.21.9](https://github.com/colduw/CosmeticArmorNext/tree/1.21.9) | [1.21.11](https://github.com/colduw/CosmeticArmorNext/tree/1.21.11) | [26.1](https://github.com/colduw/CosmeticArmorNext/tree/26.1) | [26.2](https://github.com/colduw/CosmeticArmorNext/tree/26.2) | [26.3](https://github.com/colduw/CosmeticArmorNext/tree/26.3) |
-| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+<br>
+Java 8:
+
+| [1.12.2](https://github.com/colduw/CosmeticArmorNext/tree/1.12.2) | [1.16.5](https://github.com/colduw/CosmeticArmorNext/tree/1.16.5) |
+| :-: | :-: |
+
+<br>
+Java 17:
+
+| [1.18.2](https://github.com/colduw/CosmeticArmorNext/tree/1.18.2) | [1.19.2](https://github.com/colduw/CosmeticArmorNext/tree/1.19.2) | [1.20.1](https://github.com/colduw/CosmeticArmorNext/tree/1.20.1) |
+| :-: | :-: | :-: |
+
+<br>
+Java 21:
+
+| [1.21.1](https://github.com/colduw/CosmeticArmorNext/tree/1.21.1) | [1.21.6](https://github.com/colduw/CosmeticArmorNext/tree/1.21.6) | [1.21.7](https://github.com/colduw/CosmeticArmorNext/tree/1.21.7) | [1.21.8](https://github.com/colduw/CosmeticArmorNext/tree/1.21.8) | [1.21.9](https://github.com/colduw/CosmeticArmorNext/tree/1.21.9) | [1.21.11](https://github.com/colduw/CosmeticArmorNext/tree/1.21.11) |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+
+<br>
+Java 25:
+
+| [26.1](https://github.com/colduw/CosmeticArmorNext/tree/26.1) | [26.2](https://github.com/colduw/CosmeticArmorNext/tree/26.2) | [26.3](https://github.com/colduw/CosmeticArmorNext/tree/26.3) |
+| :-: | :-: | :-: |
 
 ![Image of Cosmetic Armor Next on 26.3](./.github/docs/CosmeticArmorNext.png)
 
