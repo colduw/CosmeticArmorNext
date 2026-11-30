@@ -67,6 +67,8 @@
   "cos.config.CosArmorToggleStyle_Active.tooltip": "Fargen på veksleknappen når den er aktiv, brukes kun hvis CUSTOM_COLOR brukes\n Misligholde: 15790320\n Spekter: 0 ~ 16777215",
   "cos.config.CosArmorToggleStyle_Inactive": "Veksleknapp Inaktiv farge",
   "cos.config.CosArmorToggleStyle_Inactive.tooltip": "Fargen på veksleknappen når den ikke er aktiv, brukes kun hvis CUSTOM_COLOR brukes\n Misligholde: 2894892\n Spekter: 0 ~ 16777215",
+  "cos.config.CosArmorVerticalSlots": "Bruk vertikale kolonner",
+  "cos.config.CosArmorVerticalSlots.tooltip": "Om de kosmetiske rustningssporene skal vises vertikalt eller ikke",
   "cos.gui.buttoncos": "Kosmetisk rustning",
   "cos.gui.buttonnormal": "Normal",
   "cos.init.update.ahead": "Denne versjonen av Cosmetic Armor Next (%s) er foran både den nyeste og den anbefalte versjonen.",
