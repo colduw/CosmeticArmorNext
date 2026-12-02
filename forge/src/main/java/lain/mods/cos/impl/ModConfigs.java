@@ -364,6 +364,36 @@ public class ModConfigs {
             clientLayout.addChild(SpacerElement.height(15));
             clientLayout.addChild(CosArmorVerticalSlotsBox);
 
+            // CosArmorRecipeBook_Left
+            EditBox CosArmorRecipeBookButtonLeft = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorRecipeBook_Left"));
+            CosArmorRecipeBookButtonLeft.setValue(CosArmorRecipeBook_Left.get().toString());
+            CosArmorRecipeBookButtonLeft.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorRecipeBook_Left.tooltip")));
+            CosArmorRecipeBookButtonLeft.setResponder(s -> {
+                try {
+                    CosArmorRecipeBook_Left.set(Integer.parseInt(s));
+                } catch (Exception e) {
+                    ModObjects.logger.warn("CosArmorRecipeBook_Left could not be parsed as number: {}", e.getMessage());
+                }
+            });
+            clientLayout.addChild(SpacerElement.height(15));
+            clientLayout.addChild(new MultiLineTextWidget(CosArmorRecipeBookButtonLeft.getMessage(), this.font).setMaxWidth(maxWidth));
+            clientLayout.addChild(CosArmorRecipeBookButtonLeft);
+
+            // CosArmorRecipeBook_Top
+            EditBox CosArmorRecipeBookButtonTop = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorRecipeBook_Top"));
+            CosArmorRecipeBookButtonTop.setValue(CosArmorRecipeBook_Top.get().toString());
+            CosArmorRecipeBookButtonTop.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorRecipeBook_Top.tooltip")));
+            CosArmorRecipeBookButtonTop.setResponder(s -> {
+                try {
+                    CosArmorRecipeBook_Top.set(Integer.parseInt(s));
+                } catch (Exception e) {
+                    ModObjects.logger.warn("CosArmorRecipeBook_Top could not be parsed as number: {}", e.getMessage());
+                }
+            });
+            clientLayout.addChild(SpacerElement.height(15));
+            clientLayout.addChild(new MultiLineTextWidget(CosArmorRecipeBookButtonTop.getMessage(), this.font).setMaxWidth(maxWidth));
+            clientLayout.addChild(CosArmorRecipeBookButtonTop);
+
             // ButtonStyling
             Button goToButtonStylingMenu = Button.builder(Component.translatable("cosmeticarmorreworked.configuration.ButtonStyling"), button -> this.minecraft.setScreen(new ButtonStylingMenu(this)))
                     .width(100)
