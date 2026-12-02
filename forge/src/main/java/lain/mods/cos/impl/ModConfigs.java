@@ -460,6 +460,7 @@ public class ModConfigs {
 
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+            super.renderBackground(graphics);
             super.render(graphics, mouseX, mouseY, partialTicks);
 
             graphics.drawString(this.font, Component.translatable("cosmeticarmorreworked.configuration.Client"), 80, 30 - this.font.lineHeight - 10, 0xFFFFFFFF, true);
@@ -591,6 +592,7 @@ public class ModConfigs {
 
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+            super.renderBackground(graphics);
             super.render(graphics, mouseX, mouseY, partialTicks);
 
             graphics.drawString(this.font, Component.translatable("cosmeticarmorreworked.configuration.ButtonStyling"), (this.width / 2) - 30, 30 - this.font.lineHeight - 10, 0xFFFFFFFF, true);
@@ -752,6 +754,7 @@ public class ModConfigs {
 
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+            super.renderBackground(graphics);
             super.render(graphics, mouseX, mouseY, partialTicks);
 
             graphics.drawString(this.font, Component.translatable("cosmeticarmorreworked.configuration.GradientButtonStyling"), (this.width / 2) - 30, 30 - this.font.lineHeight - 10, 0xFFFFFFFF, true);
