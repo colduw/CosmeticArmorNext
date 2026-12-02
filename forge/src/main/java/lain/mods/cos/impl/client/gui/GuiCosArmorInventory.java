@@ -149,10 +149,10 @@ public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor
         setInitialFocus(recipeBook);
 
         if (!ModConfigs.CosArmorDisableRecipeBook.get()) {
-            int recipeBookX = 76;
-            int recipeBookY = 27;
+            int recipeBookX = ModConfigs.CosArmorRecipeBook_Left.get();
+            int recipeBookY = ModConfigs.CosArmorRecipeBook_Top.get();
 
-            if (ModConfigs.CosArmorVerticalSlots.get()) {
+            if (ModConfigs.CosArmorVerticalSlots.get() && ModConfigs.CosArmorRecipeBook_Left.get() == 76 && ModConfigs.CosArmorRecipeBook_Top.get() == 27) {
                 recipeBookX = 123;
                 recipeBookY = 61;
             }
