@@ -139,10 +139,10 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
         guiLeft = recipeBook.updateScreenPosition(widthTooNarrow, width, xSize);
 
         if (!ModConfigs.CosArmorDisableRecipeBook) {
-            int recipeBookX = getGuiLeft() + 76;
-            int recipeBookY = getGuiTop() + 27;
+            int recipeBookX = getGuiLeft() + ModConfigs.CosArmorRecipeBook_Left;
+            int recipeBookY = getGuiTop() + ModConfigs.CosArmorRecipeBook_Top;
 
-            if (ModConfigs.CosArmorVerticalSlots) {
+            if (ModConfigs.CosArmorVerticalSlots && ModConfigs.CosArmorRecipeBook_Left == 76 && ModConfigs.CosArmorRecipeBook_Top == 27) {
                 recipeBookX = getGuiLeft() + 123;
                 recipeBookY = getGuiTop() + 61;
             }
@@ -180,10 +180,10 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
 
             guiLeft = recipeBook.updateScreenPosition(widthTooNarrow, width, xSize);
 
-            int recipeBookX = getGuiLeft() + 76;
-            int recipeBookY = getGuiTop() + 27;
+            int recipeBookX = getGuiLeft() + ModConfigs.CosArmorRecipeBook_Left;
+            int recipeBookY = getGuiTop() + ModConfigs.CosArmorRecipeBook_Top;
 
-            if (ModConfigs.CosArmorVerticalSlots) {
+            if (ModConfigs.CosArmorVerticalSlots && ModConfigs.CosArmorRecipeBook_Left == 76 && ModConfigs.CosArmorRecipeBook_Top == 27) {
                 recipeBookX = getGuiLeft() + 123;
                 recipeBookY = getGuiTop() + 61;
             }

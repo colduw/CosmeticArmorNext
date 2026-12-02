@@ -130,6 +130,14 @@ public class ModConfigs {
     @Config.LangKey("cos.config.CosArmorVerticalSlots")
     public static boolean CosArmorVerticalSlots = false;
 
+    @Config.Comment("The horizontal pixel distance of the recipe book from the origin point of the inventory gui")
+    @Config.LangKey("cos.config.CosArmorRecipeBook_Left")
+    public static int CosArmorRecipeBook_Left = 76;
+
+    @Config.Comment("The vertical pixel distance of the recipe book from the origin point of the inventory gui")
+    @Config.LangKey("cos.config.CosArmorRecipeBook_Top")
+    public static int CosArmorRecipeBook_Top = 27;
+
     @Config.Comment("Whether or not to keep items in cosmetic armor slots in the event of player death")
     @Config.LangKey("cos.config.CosArmorKeepThroughDeath")
     public static boolean CosArmorKeepThroughDeath = false;
