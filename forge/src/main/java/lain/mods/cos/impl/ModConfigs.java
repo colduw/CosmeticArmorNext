@@ -50,6 +50,8 @@ public class ModConfigs {
     public static IntValue CosArmorCraftingTextColor;
 
     public static BooleanValue CosArmorVerticalSlots;
+    public static IntValue CosArmorRecipeBook_Left;
+    public static IntValue CosArmorRecipeBook_Top;
 
     public static BooleanValue CosArmorKeepThroughDeath;
     public static BooleanValue CosArmorDisableRecipeBook;
@@ -99,6 +101,12 @@ public class ModConfigs {
                 CosArmorVerticalSlots = comment("Whether or not to show the cosmetic armor slots vertically or not")
                         .translation("cos.config.CosArmorVerticalSlots")
                         .define("CosArmorVerticalSlots", false);
+                CosArmorRecipeBook_Left = comment("The horizontal pixel distance of the recipe book from the origin point of the inventory gui")
+                        .translation("cos.config.CosArmorRecipeBook_Left")
+                        .defineInRange("CosArmorRecipeBook_Left", 76, Integer.MIN_VALUE, Integer.MAX_VALUE);
+                CosArmorRecipeBook_Top = comment("The vertical pixel distance of the recipe book from the origin point of the inventory gui")
+                        .translation("cos.config.CosArmorRecipeBook_Top")
+                        .defineInRange("CosArmorRecipeBook_Top", 27, Integer.MIN_VALUE, Integer.MAX_VALUE);
 
                     comment("Button Styling").push("ButtonStyling");
                     CosArmorToggleStyle = comment("Style of the Toggle Buttons")
@@ -354,6 +362,36 @@ public class ModConfigs {
                     .build();
             clientLayout.addChild(SpacerElement.height(15));
             clientLayout.addChild(CosArmorVerticalSlotsBox);
+
+            // CosArmorRecipeBook_Left
+            EditBox CosArmorRecipeBookButtonLeft = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorRecipeBook_Left"));
+            CosArmorRecipeBookButtonLeft.setValue(CosArmorRecipeBook_Left.get().toString());
+            CosArmorRecipeBookButtonLeft.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorRecipeBook_Left.tooltip")));
+            CosArmorRecipeBookButtonLeft.setResponder(s -> {
+                try {
+                    CosArmorRecipeBook_Left.set(Integer.parseInt(s));
+                } catch (Exception e) {
+                    ModObjects.logger.warn("CosArmorRecipeBook_Left could not be parsed as number: {}", e.getMessage());
+                }
+            });
+            clientLayout.addChild(SpacerElement.height(15));
+            clientLayout.addChild(new MultiLineTextWidget(CosArmorRecipeBookButtonLeft.getMessage(), this.font).setMaxWidth(maxWidth));
+            clientLayout.addChild(CosArmorRecipeBookButtonLeft);
+
+            // CosArmorRecipeBook_Top
+            EditBox CosArmorRecipeBookButtonTop = new EditBox(this.font, 0, 0, 100, 20, Component.translatable("cos.config.CosArmorRecipeBook_Top"));
+            CosArmorRecipeBookButtonTop.setValue(CosArmorRecipeBook_Top.get().toString());
+            CosArmorRecipeBookButtonTop.setTooltip(Tooltip.create(Component.translatable("cos.config.CosArmorRecipeBook_Top.tooltip")));
+            CosArmorRecipeBookButtonTop.setResponder(s -> {
+                try {
+                    CosArmorRecipeBook_Top.set(Integer.parseInt(s));
+                } catch (Exception e) {
+                    ModObjects.logger.warn("CosArmorRecipeBook_Top could not be parsed as number: {}", e.getMessage());
+                }
+            });
+            clientLayout.addChild(SpacerElement.height(15));
+            clientLayout.addChild(new MultiLineTextWidget(CosArmorRecipeBookButtonTop.getMessage(), this.font).setMaxWidth(maxWidth));
+            clientLayout.addChild(CosArmorRecipeBookButtonTop);
 
             // ButtonStyling
             Button goToButtonStylingMenu = Button.builder(Component.translatable("cosmeticarmorreworked.configuration.ButtonStyling"), button -> this.minecraft.gui.setScreen(new ButtonStylingMenu(this)))
