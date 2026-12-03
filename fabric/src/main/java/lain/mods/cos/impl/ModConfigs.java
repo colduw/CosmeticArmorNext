@@ -44,6 +44,8 @@ public class ModConfigs {
     public static IntValue CosArmorCraftingTextColor;
 
     public static BooleanValue CosArmorVerticalSlots;
+    public static IntValue CosArmorRecipeBook_Left;
+    public static IntValue CosArmorRecipeBook_Top;
 
     public static BooleanValue CosArmorKeepThroughDeath;
     public static BooleanValue CosArmorDisableRecipeBook;
@@ -94,6 +96,12 @@ public class ModConfigs {
                 CosArmorVerticalSlots = comment("Whether or not to show the cosmetic armor slots vertically or not")
                         .translation("cos.config.CosArmorVerticalSlots")
                         .define("CosArmorVerticalSlots", false);
+                CosArmorRecipeBook_Left = comment("The horizontal pixel distance of the recipe book from the origin point of the inventory gui")
+                        .translation("cos.config.CosArmorRecipeBook_Left")
+                        .defineInRange("CosArmorRecipeBook_Left", 76, Integer.MIN_VALUE, Integer.MAX_VALUE);
+                CosArmorRecipeBook_Top = comment("The vertical pixel distance of the recipe book from the origin point of the inventory gui")
+                        .translation("cos.config.CosArmorRecipeBook_Top")
+                        .defineInRange("CosArmorRecipeBook_Top", 27, Integer.MIN_VALUE, Integer.MAX_VALUE);
 
                     comment("Button Styling").push("ButtonStyling");
                     CosArmorToggleStyle = comment("Style of the Toggle Buttons")
