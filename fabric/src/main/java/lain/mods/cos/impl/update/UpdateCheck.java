@@ -2,10 +2,7 @@ package lain.mods.cos.impl.update;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
-import net.fabricmc.loader.api.SemanticVersion;
-import net.fabricmc.loader.api.VersionParsingException;
+import net.fabricmc.loader.api.*;
 import net.fabricmc.loader.api.metadata.CustomValue;
 
 import java.io.BufferedReader;
@@ -51,23 +48,27 @@ public class UpdateCheck {
             throw new IllegalStateException("Could not find version promos for mod " + modid);
         }
 
-        String latestVersion = SemanticVersion.parse(promos.get(mcVersion+"-latest").getAsString()).getFriendlyString();
-        String recommendedVersion = SemanticVersion.parse(promos.get(mcVersion+"-recommended").getAsString()).getFriendlyString();
+        String stringLatest = Version.parse(promos.get(mcVersion+"-latest").getAsString()).getFriendlyString();
+        String stringRecommended = Version.parse(promos.get(mcVersion+"-recommended").getAsString()).getFriendlyString();
+
+        Version versionModVersion = Version.parse(modVersion.replace("-v", "-v."));
+        Version versionLatest = Version.parse(stringLatest.replace("-v", "-v."));
+        Version versionRecommended = Version.parse(stringRecommended.replace("-v", "-v."));
 
         // check if latest
-        if (modVersion.equals(latestVersion)) {
-            return new UpdateResult(VerStates.LATEST, latestVersion, recommendedVersion, modVersion);
-        } else if (modVersion.compareTo(latestVersion) > 0) {
-            return new UpdateResult(VerStates.AHEAD, latestVersion, recommendedVersion, modVersion);
+        if (versionModVersion.equals(versionLatest)) {
+            return new UpdateResult(VerStates.LATEST, stringLatest, stringRecommended, modVersion);
+        } else if (versionModVersion.compareTo(versionLatest) > 0) {
+            return new UpdateResult(VerStates.AHEAD, stringLatest, stringRecommended, modVersion);
         }
 
         // not latest nor ahead
-        if (modVersion.equals(recommendedVersion)) {
-            return new UpdateResult(VerStates.RECOMMENDED, latestVersion, recommendedVersion, modVersion);
-        } else if (modVersion.compareTo(recommendedVersion) > 0) {
-            return new UpdateResult(VerStates.BEHIND_LATEST_AHEAD_RECOMMENDED, latestVersion, recommendedVersion, modVersion);
+        if (versionModVersion.equals(versionRecommended)) {
+            return new UpdateResult(VerStates.RECOMMENDED, stringLatest, stringRecommended, modVersion);
+        } else if (versionModVersion.compareTo(versionRecommended) > 0) {
+            return new UpdateResult(VerStates.BEHIND_LATEST_AHEAD_RECOMMENDED, stringLatest, stringRecommended, modVersion);
         } else {
-            return new UpdateResult(VerStates.BEHIND, latestVersion, recommendedVersion, modVersion);
+            return new UpdateResult(VerStates.BEHIND, stringLatest, stringRecommended, modVersion);
         }
     }
 
