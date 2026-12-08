@@ -8,21 +8,24 @@ import lain.mods.cos.impl.network.payload.PayloadSetSkinArmor;
 import lain.mods.cos.init.ModConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.jspecify.annotations.Nullable;
 
 public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosArmor> {
     public static final Identifier INVENTORY = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/container/inventory.png");
@@ -37,16 +40,12 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
     public static final Identifier COSARMOR_TOGGLE_BUTTON_MASK = Identifier.fromNamespaceAndPath(ModConstants.MODID, "textures/gui/cosarmor_toggle_button_blank_mask.png");
 
     private final EffectsInInventory effects;
-    public float oldMouseX;
-    public float oldMouseY;
-    private boolean useMousePos;
     private boolean buttonClicked;
 
     public GuiCosArmorInventory(ContainerCosArmor container, Inventory invPlayer, Component displayName) {
         super(container, new CraftingRecipeBookComponent(container), invPlayer, Component.translatable("container.crafting"));
         titleLabelX = 97;
         effects = new EffectsInInventory(this);
-        smoothTransition();
     }
 
     @Override
@@ -102,16 +101,14 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, titleLabelX, titleLabelY, ARGB.opaque(ModConfigs.CosArmorCraftingTextColor.get()), false);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        effects.extractRenderState(graphics, mouseX, mouseY);
-        oldMouseX = (float) mouseX;
-        oldMouseY = (float) mouseY;
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        effects.extractRenderState(graphics);
     }
 
     @Override
@@ -125,12 +122,12 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         int i = leftPos;
         int j = topPos;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY, i, j, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, INVENTORY, i, j, 0, 0, imageWidth, imageHeight, 256, 256);
         for (int k = 0; k < 4; k++) {
             int slotXPosition = i + 97 + k * 18;
             int slotYPosition = j + 61;
@@ -140,19 +137,26 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
                 slotYPosition = j + 7 + k * 18;
             }
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SLOT, slotXPosition, slotYPosition, 0, 0, 18, 18, 18, 18);
+            graphics.blit(GuiPipeline.TEXTURED, SLOT, slotXPosition, slotYPosition, 0, 0, 18, 18, 18, 18);
         }
 
         if (ModConfigs.CosArmorVerticalSlots.get()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SLOT, i + 97, j + 61, 0, 0, 18, 18, 18, 18);
+            graphics.blit(GuiPipeline.TEXTURED, SLOT, i + 97, j + 61, 0, 0, 18, 18, 18, 18);
+        }
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, i + 26, j + 8, i + 75, j + 78, 30, 0.0625F, minecraft.player);
+    }
+
+    @Override
+    protected @Nullable SlotWidget getHoveredSlot() {
+        for (GuiEventListener slotWidget : this.children()) {
+            if (slotWidget instanceof GuiCosArmorToggleButton toggleButton) {
+                if (toggleButton.isHighlighted()) {
+                    return null;
+                }
+            }
         }
 
-        if (useMousePos) {
-            oldMouseX = (float) mouseX;
-            oldMouseY = (float) mouseY;
-            useMousePos = false;
-        }
-        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, i + 26, j + 8, i + 75, j + 78, 30, 0.0625F, oldMouseX, oldMouseY, minecraft.player);
+        return super.getHoveredSlot();
     }
 
     @Override
@@ -164,15 +168,4 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
             return super.mouseReleased(event);
         }
     }
-
-    private void smoothTransition() {
-        Minecraft mc = Minecraft.getInstance(); // "minecraft" is null before init(), so get one for now.
-        if (mc.gui.screen() instanceof InventoryScreen) {
-            oldMouseX = InventoryScreenAccess.getXMouse((InventoryScreen) mc.gui.screen());
-            oldMouseY = InventoryScreenAccess.getYMouse((InventoryScreen) mc.gui.screen());
-        } else if (mc.gui.screen() instanceof CreativeModeInventoryScreen) {
-            useMousePos = true;
-        }
-    }
-
 }

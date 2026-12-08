@@ -9,12 +9,15 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.network.chat.Component;
 
 public enum GuiHandler {
@@ -27,7 +30,7 @@ public enum GuiHandler {
         ScreenEvents.beforeExtract(event).register(this::handleGuiDrawPre);
     }
 
-    private void handleGuiDrawPre(Screen event, GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float tickDelta) {
+    private void handleGuiDrawPre(Screen event, GuiGraphicsExtractor drawContext) {
         if (event instanceof AbstractContainerScreen<?> screen) {
             if (lastLeft != screen.leftPos) {
                 int diffLeft = screen.leftPos - lastLeft;
@@ -65,8 +68,6 @@ public enum GuiHandler {
                             if (screen instanceof GuiCosArmorInventory) {
                                 InventoryScreen newGui = new InventoryScreen(Minecraft.getInstance().player);
                                 Minecraft.getInstance().player.containerMenu = Minecraft.getInstance().player.inventoryMenu;
-                                InventoryScreenAccess.setXMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseX);
-                                InventoryScreenAccess.setYMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseY);
                                 Minecraft.getInstance().gui.setScreen(newGui);
                                 ClientPlayNetworking.send(new PayloadOpenNormalInventory());
                             } else {
@@ -87,6 +88,8 @@ public enum GuiHandler {
                             ((GuiCosArmorToggleButton) button).state = PlayerRenderHandler.Disabled ? 1 : 0;
                         }));
             }
+
+            screen.updateSlotWidgets();
         } else if (event instanceof CreativeModeInventoryScreen screen) {
             if (!ModConfigs.CosArmorCreativeGuiButton_Hidden.get()) {
                 Screens.getWidgets(screen).add(new GuiCosArmorButton(
@@ -95,8 +98,10 @@ public enum GuiHandler {
                         10, 10,
                         Component.translatable("cos.gui.buttoncos"),
                         button -> ClientPlayNetworking.send(new PayloadOpenCosArmorInventory()),
-                        (button, isInventoryOpen) -> button.visible = isInventoryOpen));
+                        AbstractWidget::setVisible));
             }
+
+            screen.updateSlotWidgets();
         }
     }
 
@@ -106,6 +111,6 @@ public enum GuiHandler {
     }
 
     public void registerMenuScreens() {
-        MenuScreens.register(ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
+        MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
     }
 }

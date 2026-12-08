@@ -1,10 +1,10 @@
 package lain.mods.cos.impl;
 
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import lain.mods.cos.impl.client.ButtonStyles;
 import lain.mods.cos.impl.client.ToggleStyles;
 import lain.mods.cos.init.ModConstants;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
@@ -152,7 +152,7 @@ public class ModConfigs {
                 pop();
             }
         }.build());
-        ConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.COMMON, new ModConfigSpec.Builder() {
+        ConfigRegistry.INSTANCE.register(ModConstants.MODID, ModConfig.Type.LOCAL, new ModConfigSpec.Builder() {
             {
                 comment("These settings affects both server and client").push("Common");
                 CosArmorKeepThroughDeath = comment("Whether or not to keep items in cosmetic armor slots in the event of player death")

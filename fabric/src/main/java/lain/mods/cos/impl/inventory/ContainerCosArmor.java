@@ -46,7 +46,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
         // NormalArmor
         for (int k = 0; k < 4; ++k) {
             final EquipmentSlot equipmentslottype = SLOT_IDS[k];
-            addSlot(new Slot(invPlayer, 39 - k, 8, 8 + k * 18) {
+            addSlot(new Slot(invPlayer, 39 - k, 8, 8 + k * 18, Slot.Section.EQUIPMENT) {
 
                 @Override
                 public void setByPlayer(ItemStack pNewStack, ItemStack pOldStack) {
@@ -88,7 +88,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
         }
 
         // OffHand
-        addSlot(new Slot(invPlayer, 40, offHandX, 62) {
+        addSlot(new Slot(invPlayer, 40, offHandX, 62, Slot.Section.EQUIPMENT) {
             @Override
             public void setByPlayer(ItemStack pNewStack, ItemStack pOldStack) {
                 player.onEquipItem(EquipmentSlot.OFFHAND, pOldStack, pNewStack);
@@ -116,7 +116,7 @@ public class ContainerCosArmor extends AbstractCraftingMenu {
                 slotYPosition = 8 + i * 18;
             }
 
-            addSlot(new Slot(invCosArmor, 3 - i, slotXPosition, slotYPosition) {
+            addSlot(new Slot(invCosArmor, 3 - i, slotXPosition, slotYPosition, Slot.Section.EQUIPMENT) {
                 @Override
                 @Nullable
                 @Environment(EnvType.CLIENT)

@@ -6,6 +6,7 @@ import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.client.GuiHandler;
 import lain.mods.cos.impl.client.KeyHandler;
 import lain.mods.cos.impl.client.PlayerRenderHandler;
+import lain.mods.cos.impl.client.gui.GuiCosArmorInventory;
 import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.network.ModPayloads;
 import lain.mods.cos.init.ModConstants;
@@ -27,7 +28,6 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -104,7 +104,8 @@ public class NeoForgeCosmeticArmorReworked {
         if (FMLEnvironment.getDist().isClient()) {
             NeoForge.EVENT_BUS.addListener(this::checkClientUpdate);
             bus.addListener(this::setupKeyMappings);
-            bus.addListener(this::setupMenuScreens);
+            GuiHandler.MENU_SCREEN.register(bus);
+            GuiHandler.MENU_SCREEN.registerScreen(NeoForgeCosmeticArmorReworked.typeContainerCosArmor, GuiCosArmorInventory::new);
             container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         }
         bus.addListener(this::setupPayloadHandlers);
@@ -125,10 +126,6 @@ public class NeoForgeCosmeticArmorReworked {
     private void setupKeyMappings(RegisterKeyMappingsEvent event) {
         event.registerCategory(KeyHandler.INSTANCE.keyOpenCosArmorCategory);
         KeyHandler.INSTANCE.registerKeyMappings(event::register);
-    }
-
-    private void setupMenuScreens(RegisterMenuScreensEvent event) {
-        GuiHandler.INSTANCE.registerMenuScreens(event);
     }
 
     private void setupPayloadHandlers(RegisterPayloadHandlersEvent event) {

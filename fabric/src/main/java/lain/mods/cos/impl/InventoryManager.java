@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -25,9 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.permissions.*;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -205,7 +204,7 @@ public class InventoryManager {
     }
 
     private void handleRegisterCommands(CommandDispatcher<CommandSourceStack> event, CommandBuildContext commandBuildContext, Commands.CommandSelection commandSelection) {
-        event.register(Commands.literal("clearcosarmor").requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).executes(s -> {
+        event.register(Commands.literal("clearcosarmor").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(s -> {
             int count = 0;
             ServerPlayer player = s.getSource().getPlayerOrException();
             InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
@@ -233,7 +232,7 @@ public class InventoryManager {
         })));
 
         if (!ModConfigs.CosArmorDisableCosHatCommand.get()) {
-            event.register(Commands.literal("coshat").requires(s -> s.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.ALL))).executes(s -> {
+            event.register(Commands.literal("coshat").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL)).executes(s -> {
                 ServerPlayer player = s.getSource().getPlayerOrException();
                 InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
                 ItemStack stack1 = player.getItemBySlot(EquipmentSlot.MAINHAND);

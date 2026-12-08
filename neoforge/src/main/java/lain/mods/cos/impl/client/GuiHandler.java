@@ -1,30 +1,26 @@
 package lain.mods.cos.impl.client;
 
-import com.google.common.collect.ImmutableSet;
 import lain.mods.cos.impl.ModConfigs;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.client.gui.*;
 import lain.mods.cos.impl.network.payload.PayloadOpenCosArmorInventory;
 import lain.mods.cos.impl.network.payload.PayloadOpenNormalInventory;
+import lain.mods.cos.init.ModConstants;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.common.NeoForge;
 
-import java.util.Set;
-
 public enum GuiHandler {
-
     INSTANCE;
-
-    public static final Set<Integer> ButtonIds = ImmutableSet.of(76, 77);
-
     private int lastLeft;
     private boolean lastInventoryOpen;
+    public static final DeferredClientRegister.MenuScreen MENU_SCREEN = new DeferredClientRegister.MenuScreen(ModConstants.MODID);
 
     private void handleGuiDrawPre(ScreenEvent.Render.Pre event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
@@ -65,8 +61,6 @@ public enum GuiHandler {
                             if (screen instanceof GuiCosArmorInventory) {
                                 InventoryScreen newGui = new InventoryScreen(screen.getMinecraft().player);
                                 screen.getMinecraft().player.containerMenu = screen.getMinecraft().player.inventoryMenu;
-                                InventoryScreenAccess.setXMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseX);
-                                InventoryScreenAccess.setYMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseY);
                                 screen.getMinecraft().gui.setScreen(newGui);
                                 ClientPacketDistributor.sendToServer(new PayloadOpenNormalInventory());
                             } else {
@@ -87,6 +81,8 @@ public enum GuiHandler {
                             ((GuiCosArmorToggleButton) button).state = PlayerRenderHandler.Disabled ? 1 : 0;
                         }));
             }
+
+            screen.updateSlotWidgets();
         } else if (event.getScreen() instanceof CreativeModeInventoryScreen screen) {
             if (!ModConfigs.CosArmorCreativeGuiButton_Hidden.get()) {
                 event.addListener(new GuiCosArmorButton(
@@ -95,8 +91,10 @@ public enum GuiHandler {
                         10, 10,
                         Component.translatable("cos.gui.buttoncos"),
                         button -> ClientPacketDistributor.sendToServer(new PayloadOpenCosArmorInventory()),
-                        (button, isInventoryOpen) -> button.visible = isInventoryOpen));
+                        AbstractWidget::setVisible));
             }
+
+            screen.updateSlotWidgets();
         }
     }
 
@@ -104,9 +102,4 @@ public enum GuiHandler {
         NeoForge.EVENT_BUS.addListener(this::handleGuiDrawPre);
         NeoForge.EVENT_BUS.addListener(this::handleGuiInitPost);
     }
-
-    public void registerMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
-    }
-
 }
