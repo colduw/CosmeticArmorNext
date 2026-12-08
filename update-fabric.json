@@ -48,6 +48,8 @@
         "26.2-latest": "26.2-v8",
         "26.2-recommended": "26.2-v8",
         "26.3-latest": "26.3-v8",
-        "26.3-recommended": "26.3-v8"
+        "26.3-recommended": "26.3-v8",
+        "26.4-latest": "26.4-v1",
+        "26.4-recommended": "26.4-v1"
     }
 }

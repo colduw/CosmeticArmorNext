@@ -23,8 +23,8 @@ Java 21:
 <br>
 Java 25:
 
-| [26.1](https://github.com/colduw/CosmeticArmorNext/tree/26.1) | [26.2](https://github.com/colduw/CosmeticArmorNext/tree/26.2) | [26.3](https://github.com/colduw/CosmeticArmorNext/tree/26.3) |
-| :-: | :-: | :-: |
+| [26.1](https://github.com/colduw/CosmeticArmorNext/tree/26.1) | [26.2](https://github.com/colduw/CosmeticArmorNext/tree/26.2) | [26.3](https://github.com/colduw/CosmeticArmorNext/tree/26.3) | [26.4](https://github.com/colduw/CosmeticArmorNext/tree/26.4) |
+| :-: | :-: | :-: | :-: |
 
 ![Image of Cosmetic Armor Next on 26.3](./.github/docs/CosmeticArmorNext.png)
 
