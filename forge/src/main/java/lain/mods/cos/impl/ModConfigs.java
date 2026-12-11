@@ -456,8 +456,8 @@ public class ModConfigs {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
 
             graphics.text(this.font, Component.translatable("cosmeticarmorreworked.configuration.Client"), 80, 30 - this.font.lineHeight - 10, 0xFFFFFFFF, true);
             graphics.text(this.font, Component.translatable("cosmeticarmorreworked.configuration.Common"), (this.width / 2) + 35, 30 - this.font.lineHeight - 10, 0xFFFFFFFF, true);
@@ -585,8 +585,8 @@ public class ModConfigs {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
 
             graphics.text(this.font, Component.translatable("cosmeticarmorreworked.configuration.ButtonStyling"), (this.width / 2) - 30, 30 - this.font.lineHeight - 10, 0xFFFFFFFF, true);
         }
@@ -746,8 +746,8 @@ public class ModConfigs {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
 
             graphics.text(this.font, Component.translatable("cosmeticarmorreworked.configuration.GradientButtonStyling"), (this.width / 2) - 30, 30 - this.font.lineHeight - 10, 0xFFFFFFFF, true);
         }

@@ -8,6 +8,7 @@ import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.packet.PacketSyncCosArmor;
 import lain.mods.cos.impl.network.packet.PacketSyncHiddenFlags;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.nbt.NbtIo;
@@ -199,7 +200,7 @@ public class InventoryManager {
     }
 
     private void handleRegisterCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("clearcosarmor").requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).executes(s -> {
+        event.getDispatcher().register(Commands.literal("clearcosarmor").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(s -> {
             int count = 0;
             ServerPlayer player = s.getSource().getPlayerOrException();
             InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
@@ -227,7 +228,7 @@ public class InventoryManager {
         })));
 
         if (!ModConfigs.CosArmorDisableCosHatCommand.get()) {
-            event.getDispatcher().register(Commands.literal("coshat").requires(s -> s.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.ALL))).executes(s -> {
+            event.getDispatcher().register(Commands.literal("coshat").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL)).executes(s -> {
                 ServerPlayer player = s.getSource().getPlayerOrException();
                 InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
                 ItemStack stack1 = player.getItemBySlot(EquipmentSlot.MAINHAND);

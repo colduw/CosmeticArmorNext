@@ -2,8 +2,8 @@ package lain.mods.cos.impl.client.gui;
 
 import lain.mods.cos.impl.ModConfigs;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
@@ -16,29 +16,29 @@ public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         switch (ModConfigs.CosArmorToggleStyle.get()) {
             case CUSTOM_COLOR -> {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
 
                 if (state == 0) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_MASK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5, ARGB.opaque(ModConfigs.CosArmorToggleStyle_Inactive.get()));
+                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_MASK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5, ARGB.opaque(ModConfigs.CosArmorToggleStyle_Inactive.get()));
                 } else {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_MASK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5, ARGB.opaque(ModConfigs.CosArmorToggleStyle_Active.get()));
+                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_MASK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5, ARGB.opaque(ModConfigs.CosArmorToggleStyle_Active.get()));
                 }
             }
 
             case GRADIENT -> {
                 if (state == 0) {
                     graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ARGB.opaque(ModConfigs.CosArmorToggleInactiveGradientStart.get()), ARGB.opaque(ModConfigs.CosArmorToggleInactiveGradientEnd.get()));
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 } else {
                     graphics.fillGradient(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ARGB.opaque(ModConfigs.CosArmorToggleActiveGradientStart.get()), ARGB.opaque(ModConfigs.CosArmorToggleActiveGradientEnd.get()));
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
                 }
             }
 
-            default -> graphics.blit(RenderPipelines.GUI_TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+            default -> graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
         }
     }
 

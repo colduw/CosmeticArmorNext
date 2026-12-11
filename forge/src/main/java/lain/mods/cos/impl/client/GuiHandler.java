@@ -1,24 +1,22 @@
 package lain.mods.cos.impl.client;
 
-import com.google.common.collect.ImmutableSet;
 import lain.mods.cos.impl.ModConfigs;
 import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.client.gui.*;
 import lain.mods.cos.impl.network.packet.PacketOpenCosArmorInventory;
 import lain.mods.cos.impl.network.packet.PacketOpenNormalInventory;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.ScreenEvent;
 
-import java.util.Set;
 public enum GuiHandler {
     INSTANCE;
-
-    public static final Set<Integer> ButtonIds = ImmutableSet.of(76, 77);
-
     private int lastLeft;
     private boolean lastInventoryOpen;
 
@@ -60,8 +58,6 @@ public enum GuiHandler {
                             if (screen instanceof GuiCosArmorInventory) {
                                 InventoryScreen newGui = new InventoryScreen(screen.getMinecraft().player);
                                 screen.getMinecraft().player.containerMenu = screen.getMinecraft().player.inventoryMenu;
-                                InventoryScreenAccess.setXMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseX);
-                                InventoryScreenAccess.setYMouse(newGui, ((GuiCosArmorInventory) screen).oldMouseY);
                                 screen.getMinecraft().gui.setScreen(newGui);
                                 ModObjects.network.sendToServer(new PacketOpenNormalInventory());
                             } else {
@@ -82,6 +78,8 @@ public enum GuiHandler {
                             ((GuiCosArmorToggleButton) button).state = PlayerRenderHandler.Disabled ? 1 : 0;
                         }));
             }
+
+            screen.updateSlotWidgets();
         } else if (event.getScreen() instanceof CreativeModeInventoryScreen screen) {
             if (!ModConfigs.CosArmorCreativeGuiButton_Hidden.get()) {
                 event.addListener(new GuiCosArmorButton(
@@ -90,8 +88,10 @@ public enum GuiHandler {
                         10, 10,
                         Component.translatable("cos.gui.buttoncos"),
                         button -> ModObjects.network.sendToServer(new PacketOpenCosArmorInventory()),
-                        (button, isInventoryOpen) -> button.visible = isInventoryOpen));
+                        AbstractWidget::setVisible));
             }
+
+            screen.updateSlotWidgets();
         }
     }
 
@@ -102,7 +102,6 @@ public enum GuiHandler {
     }
 
     private void setupGuiFactory() {
-        MenuScreens.register(ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
+        MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, ModObjects.getTypeContainerCosArmor(), GuiCosArmorInventory::new);
     }
-
 }
