@@ -7,8 +7,9 @@ import java.util.OptionalInt;
 
 public class PlayerInventoryHelper {
     static {
-        for (EquipmentSlot s : EquipmentSlot.values())
+        for (EquipmentSlot s : EquipmentSlot.values()) {
             getPlayerEquipmentSlotIndex(s);
+        }
     }
 
     public static Inventory getPlayerInventory(Player player) {

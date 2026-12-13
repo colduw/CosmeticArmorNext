@@ -9,7 +9,7 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = gradle_build_mod_id + "-forge"
+    archivesName = gradle_build_mod_id + '-forge'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
@@ -17,7 +17,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 minecraft {
     mappings channel: mappings_channel, version: mappings_mc_version
 
-    accessTransformer = file("src/main/resources/META-INF/accesstransformer.cfg")
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
 }
 
 mixin {
@@ -32,10 +32,10 @@ sourceSets.main.resources {
 
 repositories {
     maven {
-        url = "https://cursemaven.com"
+        url = 'https://cursemaven.com'
 
         content {
-            includeGroup "curse.maven"
+            includeGroup 'curse.maven'
         }
     }
 }
@@ -93,10 +93,10 @@ tasks.named('jar', Jar).configure {
 
 tasks.register('apiZip', Jar) {
     from(sourceSets.main.java) {
-        include "lain/mods/cos/api/**"
+        include 'lain/mods/cos/api/**'
     }
     from(sourceSets.main.output) {
-        include "lain/mods/cos/api/**"
+        include 'lain/mods/cos/api/**'
     }
 
     archiveClassifier.set('api')
@@ -108,10 +108,10 @@ artifacts {
 
 jar.doLast {
     if (System.getenv('SIGNJAR_KEYSTORE') != null) {
-        def keystore = File.createTempFile('keystore-', '.jks', getTemporaryDir()).toString()
+        def keystore = File.createTempFile('keystore-', '.jks', temporaryDir).toString()
 
         file(keystore).withOutputStream { output ->
-            output.write(Base64.getDecoder().decode(System.getenv('SIGNJAR_KEYSTORE')))
+            output.write(Base64.decoder.decode(System.getenv('SIGNJAR_KEYSTORE')))
         }
         ant.signjar(
                 jar: archiveFile.get(),
@@ -120,7 +120,7 @@ jar.doLast {
                 alias: System.getenv('SIGNJAR_ALIAS'),
                 storepass: System.getenv('SIGNJAR_STOREPASS'),
                 keypass: System.getenv('SIGNJAR_KEYPASS'),
-                preservelastmodified: "true"
+                preservelastmodified: 'true'
         )
 
         delete keystore

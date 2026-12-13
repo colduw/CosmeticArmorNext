@@ -15,7 +15,6 @@ import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 
-import java.util.Set;
 public enum GuiHandler {
     INSTANCE;
 
@@ -55,9 +54,7 @@ public enum GuiHandler {
                         screen.getGuiLeft() + ModConfigs.CosArmorGuiButton_Left.get()/* 65 */,
                         screen.getGuiTop() + ModConfigs.CosArmorGuiButton_Top.get()/* 67 */,
                         10, 10,
-                        event.getGui() instanceof GuiCosArmorInventory ?
-                                new TranslationTextComponent("cos.gui.buttonnormal") :
-                                new TranslationTextComponent("cos.gui.buttoncos"),
+                        new TranslationTextComponent(event.getGui() instanceof GuiCosArmorInventory ? "cos.gui.buttonnormal" : "cos.gui.buttoncos"),
                         button -> {
                             if (screen instanceof GuiCosArmorInventory) {
                                 InventoryScreen newGui = new InventoryScreen(screen.getMinecraft().player);

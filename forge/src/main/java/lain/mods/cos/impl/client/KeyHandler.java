@@ -17,10 +17,12 @@ public enum KeyHandler {
     private void handleClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
             Minecraft mc = Minecraft.getInstance();
-            if (!mc.isWindowActive())
+            if (!mc.isWindowActive()) {
                 return;
-            if (keyOpenCosArmorInventory.consumeClick() && !(mc.screen instanceof GuiCosArmorInventory))
+            }
+            if (keyOpenCosArmorInventory.consumeClick() && !(mc.screen instanceof GuiCosArmorInventory)) {
                 ModObjects.network.sendToServer(new PacketOpenCosArmorInventory());
+            }
         }
     }
 

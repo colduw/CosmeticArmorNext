@@ -9,7 +9,7 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = gradle_build_mod_id + "-fabric"
+    archivesName = gradle_build_mod_id + '-fabric'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
@@ -21,9 +21,9 @@ sourceSets.main.resources {
 
 repositories {
     maven {
-        url = "https://cursemaven.com"
+        url = 'https://cursemaven.com'
         content {
-            includeGroup "curse.maven"
+            includeGroup 'curse.maven'
         }
     }
 
@@ -41,8 +41,8 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     modImplementation "curse.maven:forge-config-api-port-547434:${fabric_forge_config_version}"
-    implementation "com.electronwill.night-config:toml:3.9.0"
-    implementation "com.electronwill.night-config:core:3.9.0"
+    implementation 'com.electronwill.night-config:toml:3.9.0'
+    implementation 'com.electronwill.night-config:core:3.9.0'
 }
 
 tasks.withType(ProcessResources).configureEach {
@@ -72,10 +72,10 @@ processResources {
 
 tasks.register('apiZip', Jar) {
     from(sourceSets.main.java) {
-        include "lain/mods/cos/api/**"
+        include 'lain/mods/cos/api/**'
     }
     from(sourceSets.main.output) {
-        include "lain/mods/cos/api/**"
+        include 'lain/mods/cos/api/**'
     }
 
     archiveClassifier.set('api')
@@ -87,10 +87,10 @@ artifacts {
 
 remapJar.doLast {
     if (System.getenv('SIGNJAR_KEYSTORE') != null) {
-        def keystore = File.createTempFile('keystore-', '.jks', getTemporaryDir()).toString()
+        def keystore = File.createTempFile('keystore-', '.jks', temporaryDir).toString()
 
         file(keystore).withOutputStream { output ->
-            output.write(Base64.getDecoder().decode(System.getenv('SIGNJAR_KEYSTORE')))
+            output.write(Base64.decoder.decode(System.getenv('SIGNJAR_KEYSTORE')))
         }
         ant.signjar(
                 jar: archiveFile.get(),
@@ -99,7 +99,7 @@ remapJar.doLast {
                 alias: System.getenv('SIGNJAR_ALIAS'),
                 storepass: System.getenv('SIGNJAR_STOREPASS'),
                 keypass: System.getenv('SIGNJAR_KEYPASS'),
-                preservelastmodified: "true"
+                preservelastmodified: 'true'
         )
 
         delete keystore

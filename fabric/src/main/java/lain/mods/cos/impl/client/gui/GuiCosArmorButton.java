@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lain.mods.cos.impl.ModConfigs;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -24,56 +23,42 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
     public void renderButton(PoseStack graphics, int mouseX, int mouseY, float partialTicks) {
         boolean state = isHovered();
         if (state) {
-            drawCenteredString(graphics, Minecraft.getInstance().font, getMessage(), getX() + 4, getY() + height, ModConfigs.CosArmorTextColor.get() | 0xFF000000);
+            drawCenteredString(graphics, Minecraft.getInstance().font, getMessage(), x + 4, y + height, ModConfigs.CosArmorTextColor.get() | 0xFF000000);
         }
 
         switch (ModConfigs.CosArmorButtonStyle.get()) {
-            case CUSTOM_COLOR: {
-                blit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+            case CUSTOM_COLOR:
+                lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, x, y, state ? 10 : 0, 0, 8, 7, 18, 7);
 
                 if (state) {
-                    fill(graphics, getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonStyle_Active.get() | 0xFF000000);
-                    blit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
+                    fill(graphics, x + 1, y + 1, x + 7, y + 6, ModConfigs.CosArmorButtonStyle_Active.get() | 0xFF000000);
+                    lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, x, y, 10, 0, 8, 7, 18, 7);
                 } else {
-                    fill(graphics, getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonStyle_Inactive.get() | 0xFF000000);
-                    blit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
+                    fill(graphics, x + 1, y + 1, x + 7, y + 6, ModConfigs.CosArmorButtonStyle_Inactive.get() | 0xFF000000);
+                    lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, x, y, 0, 0, 8, 7, 18, 7);
                 }
-
                 break;
-            }
-
-            case GRADIENT: {
+            case GRADIENT:
                 if (state) {
-                    fillGradient(graphics, getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonActiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorButtonActiveGradientEnd.get() | 0xFF000000);
-                    blit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
+                    fillGradient(graphics, x + 1, y + 1, x + 7, y + 6, ModConfigs.CosArmorButtonActiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorButtonActiveGradientEnd.get() | 0xFF000000);
+                    lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, x, y, 10, 0, 8, 7, 18, 7);
                 } else {
-                    fillGradient(graphics, getX() + 1, getY() + 1, getX() + 7, getY() + 6, ModConfigs.CosArmorButtonInactiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorButtonInactiveGradientEnd.get() | 0xFF000000);
-                    blit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
+                    fillGradient(graphics, x + 1, y + 1, x + 7, y + 6, ModConfigs.CosArmorButtonInactiveGradientStart.get() | 0xFF000000, ModConfigs.CosArmorButtonInactiveGradientEnd.get() | 0xFF000000);
+                    lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, x, y, 0, 0, 8, 7, 18, 7);
                 }
-
                 break;
-            }
-
             default:
-                blit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+                lblit(graphics, GuiCosArmorInventory.COSARMOR_BUTTON, x, y, state ? 10 : 0, 0, 8, 7, 18, 7);
                 break;
         }
     }
 
-    private int getX() {
-        return x;
-    }
-
-    private int getY() {
-        return y;
-    }
-
-    private void blit(PoseStack poseStack, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
+    private void lblit(PoseStack poseStack, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
         Minecraft.getInstance().getTextureManager().bind(texture);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        GuiComponent.blit(poseStack, x, y, u, v, width, height, textureWidth, textureHeight);
+        blit(poseStack, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 
     @Override
@@ -83,7 +68,8 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
 
     @Override
     public void onSelectedTabChanged(boolean isInventoryOpen) {
-        if (onCreativeTabChanged != null)
+        if (onCreativeTabChanged != null) {
             onCreativeTabChanged.accept(this, isInventoryOpen);
+        }
     }
 }

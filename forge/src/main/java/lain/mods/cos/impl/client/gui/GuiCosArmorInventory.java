@@ -9,7 +9,6 @@ import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.packet.PacketSetSkinArmor;
 import lain.mods.cos.init.ModConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.AbstractGui;
 import net.minecraft.client.gui.DisplayEffectsScreen;
 import net.minecraft.client.gui.recipebook.IRecipeShownListener;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
@@ -80,8 +79,8 @@ public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor
 
         renderTooltip(graphics, mouseX, mouseY);
         recipeBook.renderTooltip(graphics, leftPos, topPos, mouseX, mouseY);
-        oldMouseX = (float) mouseX;
-        oldMouseY = (float) mouseY;
+        oldMouseX = mouseX;
+        oldMouseY = mouseY;
     }
 
     @Override
@@ -106,12 +105,12 @@ public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor
         }
 
         if (useMousePos) {
-            oldMouseX = (float) mouseX;
-            oldMouseY = (float) mouseY;
+            oldMouseX = mouseX;
+            oldMouseY = mouseY;
             useMousePos = false;
         }
 
-        InventoryScreen.renderEntityInInventory(i + 51, j + 75, 30, (float) (i + 51) - oldMouseX, (float) (j + 75 - 50) - oldMouseY, minecraft.player);
+        InventoryScreen.renderEntityInInventory(i + 51, j + 75, 30, (i + 51) - oldMouseX, (j + 75 - 50) - oldMouseY, minecraft.player);
     }
 
     @Override
@@ -122,11 +121,11 @@ public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (recipeBook.mouseClicked(mouseX, mouseY, button)) {
-            this.setFocused(this.recipeBook);
+            setFocused(recipeBook);
             return true;
-        } else {
-            return (!this.widthTooNarrow || !this.recipeBook.isVisible()) && super.mouseClicked(mouseX, mouseY, button);
         }
+
+        return (!widthTooNarrow || !recipeBook.isVisible()) && super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -196,8 +195,8 @@ public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor
 
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
-        boolean bl = mouseX < (double)guiLeft || mouseY < (double)guiTop || mouseX >= (double)(guiLeft + this.imageWidth) || mouseY >= (double)(guiTop + this.imageHeight);
-        return recipeBook.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight, mouseButton) && bl;
+        boolean bl = mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + imageWidth || mouseY >= guiTop + imageHeight;
+        return recipeBook.hasClickedOutside(mouseX, mouseY, leftPos, topPos, imageWidth, imageHeight, mouseButton) && bl;
     }
 
     @Override
@@ -241,6 +240,6 @@ public class GuiCosArmorInventory extends DisplayEffectsScreen<ContainerCosArmor
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        AbstractGui.blit(poseStack, x, y, u, v, width, height, textureWidth, textureHeight);
+        blit(poseStack, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 }
