@@ -25,10 +25,10 @@ public record PayloadSyncCosArmor(UUID uuid, int slot, boolean isSkinArmor, Item
     }
 
     public void write(FriendlyByteBuf buf) {
-        buf.writeLong(this.uuid().getMostSignificantBits());
-        buf.writeLong(this.uuid().getLeastSignificantBits());
-        buf.writeByte(this.slot());
-        buf.writeBoolean(this.isSkinArmor());
-        buf.writeItem(this.itemCosArmor());
+        buf.writeLong(uuid().getMostSignificantBits());
+        buf.writeLong(uuid().getLeastSignificantBits());
+        buf.writeByte(slot());
+        buf.writeBoolean(isSkinArmor);
+        buf.writeItem(itemCosArmor());
     }
 }

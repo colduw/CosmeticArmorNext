@@ -30,6 +30,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 import java.net.URI;
+import java.util.Optional;
 
 @Mod(ModConstants.MODID)
 public class ForgeCosmeticArmorReworked {
@@ -42,7 +43,7 @@ public class ForgeCosmeticArmorReworked {
             return;
         }
 
-        var tempContainer = ModList.get().getModContainerById(ModConstants.MODID);
+        Optional<? extends ModContainer> tempContainer = ModList.get().getModContainerById(ModConstants.MODID);
         if (tempContainer.isEmpty()) {
             return;
         }
@@ -117,7 +118,5 @@ public class ForgeCosmeticArmorReworked {
         ModObjects.network.registerPacket(2, PacketSetSkinArmor.class, PacketSetSkinArmor::new);
         ModObjects.network.registerPacket(3, PacketOpenCosArmorInventory.class, PacketOpenCosArmorInventory::new);
         ModObjects.network.registerPacket(4, PacketOpenNormalInventory.class, PacketOpenNormalInventory::new);
-        ModObjects.network.registerPacket(5, PacketSyncHiddenFlags.class, PacketSyncHiddenFlags::new);
-        ModObjects.network.registerPacket(6, PacketSetHiddenFlags.class, PacketSetHiddenFlags::new);
     }
 }

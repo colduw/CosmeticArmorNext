@@ -5,9 +5,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 
 public class PacketOpenNormalInventory implements NetworkPacket {
-    public PacketOpenNormalInventory() {
-    }
-
     @Override
     public void handlePacketClient(NetworkEvent.Context context) {
     }
