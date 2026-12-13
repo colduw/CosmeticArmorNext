@@ -15,17 +15,17 @@ public class NetworkManager {
     protected final SimpleChannel channel;
 
     public NetworkManager(ResourceLocation name, String version) {
-        if (name == null || version == null)
+        if (name == null || version == null) {
             throw new IllegalArgumentException();
+        }
         channel = NetworkRegistry.newSimpleChannel(name, () -> version, version::equals, version::equals);
     }
 
     public <T extends NetworkPacket> void registerPacket(int discriminator, Class<T> packetClass, Supplier<T> packetSupplier) {
-        if (packetClass == null || packetSupplier == null || packetSupplier.get() == null)
+        if (packetClass == null || packetSupplier == null || packetSupplier.get() == null) {
             throw new IllegalArgumentException();
-        channel.registerMessage(discriminator, packetClass, (p, b) -> {
-           p.writeToBuffer(b);
-        }, b -> {
+        }
+        channel.registerMessage(discriminator, packetClass, NetworkPacket::writeToBuffer, b -> {
             T p =  packetSupplier.get();
             p.readFromBuffer(b);
             return p;
@@ -46,38 +46,44 @@ public class NetworkManager {
     }
 
     public <T extends NetworkPacket> void send(T packet, PacketDistributor.PacketTarget target) {
-        if (packet == null || target == null)
+        if (packet == null || target == null) {
             throw new IllegalArgumentException();
+        }
         channel.send(target, packet);
     }
 
     public <T extends NetworkPacket> void sendTo(T packet, ServerPlayer player) {
-        if (packet == null || player == null)
+        if (packet == null || player == null) {
             throw new IllegalArgumentException();
+        }
         channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 
     public <T extends NetworkPacket> void sendToAll(T packet) {
-        if (packet == null)
+        if (packet == null) {
             throw new IllegalArgumentException();
+        }
         channel.send(PacketDistributor.ALL.noArg(), packet);
     }
 
     public <T extends NetworkPacket> void sendToAllAround(T packet, PacketDistributor.TargetPoint point) {
-        if (packet == null || point == null)
+        if (packet == null || point == null) {
             throw new IllegalArgumentException();
+        }
         channel.send(PacketDistributor.NEAR.with(() -> point), packet);
     }
 
     public <T extends NetworkPacket> void sendToDimension(T packet, ResourceKey<Level> dimension) {
-        if (packet == null || dimension == null)
+        if (packet == null || dimension == null) {
             throw new IllegalArgumentException();
+        }
         channel.send(PacketDistributor.DIMENSION.with(() -> dimension), packet);
     }
 
     public <T extends NetworkPacket> void sendToServer(T packet) {
-        if (packet == null)
+        if (packet == null) {
             throw new IllegalArgumentException();
+        }
         channel.send(PacketDistributor.SERVER.noArg(), packet);
     }
 

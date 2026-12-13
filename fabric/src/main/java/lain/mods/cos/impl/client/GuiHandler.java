@@ -7,7 +7,6 @@ import lain.mods.cos.impl.client.gui.*;
 import lain.mods.cos.impl.network.ModPayloads;
 import lain.mods.cos.impl.network.payload.PayloadOpenCosArmorInventory;
 import lain.mods.cos.impl.network.payload.PayloadOpenNormalInventory;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
@@ -16,7 +15,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.item.CreativeModeTab;
@@ -62,9 +60,7 @@ public enum GuiHandler {
                         screen.leftPos + ModConfigs.CosArmorGuiButton_Left.get()/* 65 */,
                         screen.topPos + ModConfigs.CosArmorGuiButton_Top.get()/* 67 */,
                         10, 10,
-                        event instanceof GuiCosArmorInventory ?
-                                new TranslatableComponent("cos.gui.buttonnormal") :
-                                new TranslatableComponent("cos.gui.buttoncos"),
+                        new TranslatableComponent(event instanceof GuiCosArmorInventory ? "cos.gui.buttonnormal" : "cos.gui.buttoncos"),
                         button -> {
                             if (screen instanceof GuiCosArmorInventory) {
                                 InventoryScreen newGui = new InventoryScreen(Minecraft.getInstance().player);

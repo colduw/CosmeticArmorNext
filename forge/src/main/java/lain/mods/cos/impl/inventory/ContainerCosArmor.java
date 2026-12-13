@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
@@ -40,16 +41,16 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
         this.player = player;
 
         // Crafting
-        this.addSlot(new ResultSlot(player, craftingInventory, craftResultInventory, 0, 154, 28));
+        addSlot(new ResultSlot(player, craftingInventory, craftResultInventory, 0, 154, 28));
         for (int i = 0; i < 2; ++i) {
             for (int j = 0; j < 2; ++j) {
-                this.addSlot(new Slot(craftingInventory, j + i * 2, 98 + j * 18, 18 + i * 18));
+                addSlot(new Slot(craftingInventory, j + i * 2, 98 + j * 18, 18 + i * 18));
             }
         }
 
         // NormalArmor
         for (int k = 0; k < 4; ++k) {
-            final EquipmentSlot equipmentslottype = SLOT_IDS[k];
+            EquipmentSlot equipmentslottype = SLOT_IDS[k];
             addSlot(new Slot(invPlayer, 39 - k, 8, 8 + k * 18) {
                 @Override
                 public boolean mayPickup(Player playerIn) {
@@ -71,7 +72,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return player.getEquipmentSlotForItem(stack) == equipmentslottype;
+                    return LivingEntity.getEquipmentSlotForItem(stack) == equipmentslottype;
                 }
             });
         }
@@ -79,13 +80,13 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
         // PlayerInventory & HotBar
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(invPlayer, j + (i + 1) * 9, 8 + j * 18, 84 + i * 18));
+                addSlot(new Slot(invPlayer, j + (i + 1) * 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
         // HotBar
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(invPlayer, i, 8 + i * 18, 142));
+            addSlot(new Slot(invPlayer, i, 8 + i * 18, 142));
         }
 
         int offHandX = 77;
@@ -106,7 +107,7 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
         // CosmeticArmor
         for (int i = 0; i < 4; i++) {
-            final EquipmentSlot equipmentslottype = SLOT_IDS[i];
+            EquipmentSlot equipmentslottype = SLOT_IDS[i];
 
             int slotXPosition = 98 + i * 18;
             int slotYPosition = 62;
@@ -131,27 +132,27 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
 
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return player.getEquipmentSlotForItem(stack) == equipmentslottype;
+                    return LivingEntity.getEquipmentSlotForItem(stack) == equipmentslottype;
                 }
             });
         }
     }
 
     // net.minecraft.world.inventory.InventoryMenu.slotChangedCraftingGrid()
-    private static void slotChangedCraftingGrid(AbstractContainerMenu p_150547_, ServerLevel p_379963_, Player p_150549_, CraftingContainer p_150550_, ResultContainer p_150551_) {
-        ServerPlayer serverplayer = (ServerPlayer) p_150549_;
+    private static void slotChangedCraftingGrid(AbstractContainerMenu containerMenu, ServerLevel serverLevel, Player player, CraftingContainer craftingContainer, ResultContainer resultContainer) {
+        ServerPlayer serverplayer = (ServerPlayer) player;
         ItemStack itemstack = ItemStack.EMPTY;
-        Optional<CraftingRecipe> optional = p_379963_.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, p_150550_, p_379963_);
+        Optional<CraftingRecipe> optional = serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingContainer, serverLevel);
         if (optional.isPresent()) {
             CraftingRecipe craftingrecipe = optional.get();
-            if (p_150551_.setRecipeUsed(p_379963_, serverplayer, craftingrecipe)) {
-                itemstack = craftingrecipe.assemble(p_150550_);
+            if (resultContainer.setRecipeUsed(serverLevel, serverplayer, craftingrecipe)) {
+                itemstack = craftingrecipe.assemble(craftingContainer);
             }
         }
 
-        p_150551_.setItem(0, itemstack);
-        p_150547_.setRemoteSlot(0, itemstack);
-        serverplayer.connection.send(new ClientboundContainerSetSlotPacket(p_150547_.containerId, p_150547_.incrementStateId(), 0, itemstack));
+        resultContainer.setItem(0, itemstack);
+        containerMenu.setRemoteSlot(0, itemstack);
+        serverplayer.connection.send(new ClientboundContainerSetSlotPacket(containerMenu.containerId, containerMenu.incrementStateId(), 0, itemstack));
     }
 
     @Override
@@ -184,61 +185,72 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
         if (slot.hasItem()) {
             ItemStack stack1 = slot.getItem();
             stack = stack1.copy();
-            EquipmentSlot desiredSlot = player.getEquipmentSlotForItem(stack);
+            EquipmentSlot desiredSlot = LivingEntity.getEquipmentSlotForItem(stack);
 
             if (slotIndex == 0) // CraftingResult
             {
-                if (!moveItemStackTo(stack1, 9, 45, true))
+                if (!moveItemStackTo(stack1, 9, 45, true)) {
                     return ItemStack.EMPTY;
+                }
 
                 slot.onQuickCraft(stack1, stack);
-            } else if ((slotIndex >= 1) && (slotIndex < 5)) // CraftingGrid
+            } else if (slotIndex >= 1 && slotIndex < 5) // CraftingGrid
             {
-                if (!moveItemStackTo(stack1, 9, 45, false))
+                if (!moveItemStackTo(stack1, 9, 45, false)) {
                     return ItemStack.EMPTY;
-            } else if ((slotIndex >= 5) && (slotIndex < 9)) // NormalArmor
+                }
+            } else if (slotIndex >= 5 && slotIndex < 9) // NormalArmor
             {
-                if (!moveItemStackTo(stack1, 9, 45, false))
+                if (!moveItemStackTo(stack1, 9, 45, false)) {
                     return ItemStack.EMPTY;
-            } else if ((slotIndex >= 46) && (slotIndex < 50)) // CosmeticArmor
+                }
+            } else if (slotIndex >= 46 && slotIndex < 50) // CosmeticArmor
             {
-                if (!moveItemStackTo(stack1, 9, 45, false))
+                if (!moveItemStackTo(stack1, 9, 45, false)) {
                     return ItemStack.EMPTY;
+                }
             } else if (desiredSlot.getType() == EquipmentSlot.Type.ARMOR && !slots.get(8 - desiredSlot.getIndex()).hasItem()) // ItemArmor - check NormalArmor slots
             {
                 int j = 8 - desiredSlot.getIndex();
 
-                if (!moveItemStackTo(stack1, j, j + 1, false))
+                if (!moveItemStackTo(stack1, j, j + 1, false)) {
                     return ItemStack.EMPTY;
+                }
             } else if (desiredSlot.getType() == EquipmentSlot.Type.ARMOR && !slots.get(49 - desiredSlot.getIndex()).hasItem()) // ItemArmor - check CosmeticArmor slots
             {
                 int j = 49 - desiredSlot.getIndex();
 
-                if (!moveItemStackTo(stack1, j, j + 1, false))
+                if (!moveItemStackTo(stack1, j, j + 1, false)) {
                     return ItemStack.EMPTY;
-            } else if ((slotIndex >= 9) && (slotIndex < 36)) // PlayerInventory
+                }
+            } else if (slotIndex >= 9 && slotIndex < 36) // PlayerInventory
             {
-                if (!moveItemStackTo(stack1, 36, 45, false))
+                if (!moveItemStackTo(stack1, 36, 45, false)) {
                     return ItemStack.EMPTY;
-            } else if ((slotIndex >= 36) && (slotIndex < 45)) // PlayerHotBar
+                }
+            } else if (slotIndex >= 36 && slotIndex < 45) // PlayerHotBar
             {
-                if (!moveItemStackTo(stack1, 9, 36, false))
+                if (!moveItemStackTo(stack1, 9, 36, false)) {
                     return ItemStack.EMPTY;
+                }
             } else if (!moveItemStackTo(stack1, 9, 45, false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (stack1.isEmpty())
+            if (stack1.isEmpty()) {
                 slot.set(ItemStack.EMPTY);
-            else
+            } else {
                 slot.setChanged();
+            }
 
-            if (stack1.getCount() == stack.getCount())
+            if (stack1.getCount() == stack.getCount()) {
                 return ItemStack.EMPTY;
+            }
 
             slot.onTake(player, stack1);
-            if (slotIndex == 0)
+            if (slotIndex == 0) {
                 player.drop(stack1, false);
+            }
         }
 
         return stack;
@@ -261,8 +273,8 @@ public class ContainerCosArmor extends RecipeBookMenu<CraftingContainer> {
     }
 
     @Override
-    public boolean recipeMatches(Recipe<? super CraftingContainer> p_40118_) {
-        return p_40118_.matches(craftingInventory, player.level);
+    public boolean recipeMatches(Recipe<? super CraftingContainer> recipe) {
+        return recipe.matches(craftingInventory, player.level);
     }
 
     @Override

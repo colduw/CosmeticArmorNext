@@ -11,12 +11,13 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class UpdateCheck {
-    protected UpdateResult result;
+    private UpdateResult result;
 
     private UpdateResult updateResp(String modid) throws IOException, VersionParsingException {
         Optional<ModContainer> modContainer = FabricLoader.getInstance().getModContainer(modid);
@@ -25,7 +26,7 @@ public class UpdateCheck {
         }
 
         CustomValue updateJsonUrlValue = modContainer.get().getMetadata().getCustomValue("updateJSONURL");
-        if (updateJsonUrlValue == null || !updateJsonUrlValue.getType().equals(CustomValue.CvType.STRING)) {
+        if (updateJsonUrlValue == null || updateJsonUrlValue.getType() != CustomValue.CvType.STRING) {
             throw new IllegalStateException("Could not find updateJSONURL for mod " + modid);
         }
 
@@ -58,18 +59,22 @@ public class UpdateCheck {
         // check if latest
         if (versionModVersion.equals(versionLatest)) {
             return new UpdateResult(VerStates.LATEST, stringLatest, stringRecommended, modVersion);
-        } else if (versionModVersion.compareTo(versionLatest) > 0) {
+        }
+
+        if (versionModVersion.compareTo(versionLatest) > 0) {
             return new UpdateResult(VerStates.AHEAD, stringLatest, stringRecommended, modVersion);
         }
 
         // not latest nor ahead
         if (versionModVersion.equals(versionRecommended)) {
             return new UpdateResult(VerStates.RECOMMENDED, stringLatest, stringRecommended, modVersion);
-        } else if (versionModVersion.compareTo(versionRecommended) > 0) {
-            return new UpdateResult(VerStates.BEHIND_LATEST_AHEAD_RECOMMENDED, stringLatest, stringRecommended, modVersion);
-        } else {
-            return new UpdateResult(VerStates.BEHIND, stringLatest, stringRecommended, modVersion);
         }
+
+        if (versionModVersion.compareTo(versionRecommended) > 0) {
+            return new UpdateResult(VerStates.BEHIND_LATEST_AHEAD_RECOMMENDED, stringLatest, stringRecommended, modVersion);
+        }
+
+        return new UpdateResult(VerStates.BEHIND, stringLatest, stringRecommended, modVersion);
     }
 
     private String httpReq(String reqURL, String modid, String modver, String mcver) throws IOException {
@@ -87,7 +92,7 @@ public class UpdateCheck {
         }
 
         String resp;
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(req.getInputStream()))) {
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(req.getInputStream(), StandardCharsets.UTF_8))) {
             resp = in.lines().collect(Collectors.joining(System.lineSeparator()));
         }
         req.disconnect();

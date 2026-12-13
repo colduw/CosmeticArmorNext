@@ -10,7 +10,6 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.item.CreativeModeTab;
@@ -57,9 +56,7 @@ public enum GuiHandler {
                         screen.getGuiLeft() + ModConfigs.CosArmorGuiButton_Left.get()/* 65 */,
                         screen.getGuiTop() + ModConfigs.CosArmorGuiButton_Top.get()/* 67 */,
                         10, 10,
-                        event.getScreen() instanceof GuiCosArmorInventory ?
-                                new TranslatableComponent("cos.gui.buttonnormal") :
-                                new TranslatableComponent("cos.gui.buttoncos"),
+                        new TranslatableComponent(event.getScreen() instanceof GuiCosArmorInventory ? "cos.gui.buttonnormal" : "cos.gui.buttoncos"),
                         button -> {
                             if (screen instanceof GuiCosArmorInventory) {
                                 InventoryScreen newGui = new InventoryScreen(screen.getMinecraft().player);

@@ -6,10 +6,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 
 public class PacketOpenCosArmorInventory implements NetworkPacket {
-
-    public PacketOpenCosArmorInventory() {
-    }
-
     @Override
     public void handlePacketClient(NetworkEvent.Context context) {
     }
