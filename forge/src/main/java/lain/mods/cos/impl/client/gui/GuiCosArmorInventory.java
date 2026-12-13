@@ -7,7 +7,6 @@ import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.packet.PacketSetSkinArmor;
 import lain.mods.cos.init.ModConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiButtonImage;
 import net.minecraft.client.gui.inventory.GuiContainerCreative;
@@ -18,6 +17,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.InventoryEffectRenderer;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.inventory.ClickType;
+import net.minecraft.inventory.ContainerPlayer;
 import net.minecraft.inventory.Slot;
 import net.minecraft.util.ResourceLocation;
 
@@ -53,7 +53,7 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
     }
 
     @Override
-    protected void drawGuiContainerForegroundLayer(int p_146979_1_, int p_146979_2_) {
+    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
         fontRenderer.drawString(I18n.format("container.crafting"), 97, 8, ModConfigs.CosArmorCraftingTextColor | 0xFF000000);
     }
 
@@ -72,8 +72,8 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
 
         renderHoveredToolTip(mouseX, mouseY);
         recipeBook.renderTooltip(guiLeft, guiTop, mouseX, mouseY);
-        oldMouseX = (float) mouseX;
-        oldMouseY = (float) mouseY;
+        oldMouseX = mouseX;
+        oldMouseY = mouseY;
     }
 
     @Override
@@ -98,12 +98,12 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
         }
 
         if (useMousePos) {
-            oldMouseX = (float) mouseX;
-            oldMouseY = (float) mouseY;
+            oldMouseX = mouseX;
+            oldMouseY = mouseY;
             useMousePos = false;
         }
 
-        GuiInventory.drawEntityOnScreen(i + 51, j + 75, 30, (float) (i + 51) - oldMouseX, (float) (j + 75 - 50) - oldMouseY, mc.player);
+        GuiInventory.drawEntityOnScreen(i + 51, j + 75, 30, (i + 51) - oldMouseX, (j + 75 - 50) - oldMouseY, mc.player);
     }
 
     @Override
@@ -115,7 +115,7 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException {
         if (!recipeBook.mouseClicked(mouseX, mouseY, button)) {
-            if (!this.widthTooNarrow || !this.recipeBook.isVisible()) {
+            if (!widthTooNarrow || !recipeBook.isVisible()) {
                 super.mouseClicked(mouseX, mouseY, button);
             }
         }
@@ -135,7 +135,7 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
     public void initGui() {
         super.initGui();
         widthTooNarrow = width < 379;
-        recipeBook.func_194303_a(width, height, mc, widthTooNarrow, ((ContainerCosArmor) inventorySlots).craftMatrix);
+        recipeBook.func_194303_a(width, height, mc, widthTooNarrow, ((ContainerPlayer) inventorySlots).craftMatrix);
         guiLeft = recipeBook.updateScreenPosition(widthTooNarrow, width, xSize);
 
         if (!ModConfigs.CosArmorDisableRecipeBook) {
@@ -173,9 +173,9 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
     }
 
     @Override
-    protected void actionPerformed(GuiButton button) throws IOException {
+    protected void actionPerformed(GuiButton button) {
         if (button.id == 777) {
-            recipeBook.initVisuals(widthTooNarrow, ((ContainerCosArmor) inventorySlots).craftMatrix);
+            recipeBook.initVisuals(widthTooNarrow, ((ContainerPlayer) inventorySlots).craftMatrix);
             recipeBook.toggleVisibility();
 
             guiLeft = recipeBook.updateScreenPosition(widthTooNarrow, width, xSize);
@@ -200,7 +200,7 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
 
     @Override
     protected boolean hasClickedOutside(int mouseX, int mouseY, int guiLeft, int guiTop) {
-        boolean bl =  mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + this.xSize || mouseY >= guiTop + this.ySize;
+        boolean bl =  mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + xSize || mouseY >= guiTop + ySize;
         return recipeBook.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, xSize, ySize) && bl;
     }
 
@@ -248,6 +248,6 @@ public class GuiCosArmorInventory extends InventoryEffectRenderer implements IRe
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        Gui.drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, textureWidth, textureHeight);
+        drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, textureWidth, textureHeight);
     }
 }

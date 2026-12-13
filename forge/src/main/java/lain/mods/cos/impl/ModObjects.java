@@ -2,7 +2,6 @@ package lain.mods.cos.impl;
 
 import lain.mods.cos.impl.client.InventoryManagerClient;
 import lain.mods.cos.impl.network.NetworkManager;
-import lain.mods.cos.init.ModConstants;
 import lain.mods.cos.init.forge.ForgeCosmeticArmorReworked;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import org.apache.logging.log4j.LogManager;

@@ -2,7 +2,6 @@ package lain.mods.cos.impl.client.gui;
 
 import lain.mods.cos.impl.ModConfigs;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
@@ -20,8 +19,8 @@ public class GuiCosArmorToggleButton extends GuiButton implements IShiftingWidge
     }
 
     @Override
-    public boolean mousePressed(Minecraft p_146116_1_, int p_146116_2_, int p_146116_3_) {
-        if (!super.mousePressed(p_146116_1_, p_146116_2_, p_146116_3_)) {
+    public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {
+        if (!super.mousePressed(mc, mouseX, mouseY)) {
             return false;
         }
 
@@ -37,34 +36,28 @@ public class GuiCosArmorToggleButton extends GuiButton implements IShiftingWidge
         hovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
 
         switch (ModConfigs.CosArmorToggleStyle) {
-            case CUSTOM_COLOR: {
-                lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+            case CUSTOM_COLOR:
+                lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, x, y, 5 * state, 0, 5, 5, 10, 5);
 
                 if (state == 0) {
-                    drawRect(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleStyle_Inactive | 0xFF000000);
-                    lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                    drawRect(x + 1, y + 1, x + 4, y + 4, ModConfigs.CosArmorToggleStyle_Inactive | 0xFF000000);
+                    lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, x, y, 5 * state, 0, 5, 5, 10, 5);
                 } else {
-                    drawRect(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleStyle_Active | 0xFF000000);
-                    lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                    drawRect(x + 1, y + 1, x + 4, y + 4, ModConfigs.CosArmorToggleStyle_Active | 0xFF000000);
+                    lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, x, y, 5 * state, 0, 5, 5, 10, 5);
                 }
-
                 break;
-            }
-
-            case GRADIENT: {
+            case GRADIENT:
                 if (state == 0) {
-                    drawGradientRect(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleInactiveGradientStart | 0xFF000000, ModConfigs.CosArmorToggleInactiveGradientEnd | 0xFF000000);
-                    lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                    drawGradientRect(x + 1, y + 1, x + 4, y + 4, ModConfigs.CosArmorToggleInactiveGradientStart | 0xFF000000, ModConfigs.CosArmorToggleInactiveGradientEnd | 0xFF000000);
+                    lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, x, y, 5 * state, 0, 5, 5, 10, 5);
                 } else {
-                    drawGradientRect(getX() + 1, getY() + 1, getX() + 4, getY() + 4, ModConfigs.CosArmorToggleActiveGradientStart | 0xFF000000, ModConfigs.CosArmorToggleActiveGradientEnd | 0xFF000000);
-                    lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                    drawGradientRect(x + 1, y + 1, x + 4, y + 4, ModConfigs.CosArmorToggleActiveGradientStart | 0xFF000000, ModConfigs.CosArmorToggleActiveGradientEnd | 0xFF000000);
+                    lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON_BLANK, x, y, 5 * state, 0, 5, 5, 10, 5);
                 }
-
                 break;
-            }
-
             default:
-                lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON, getX(), getY(), 5 * state, 0, 5, 5, 10, 5);
+                lblit(GuiCosArmorInventory.COSARMOR_TOGGLE_BUTTON, x, y, 5 * state, 0, 5, 5, 10, 5);
                 break;
         }
     }
@@ -82,7 +75,7 @@ public class GuiCosArmorToggleButton extends GuiButton implements IShiftingWidge
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        Gui.drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, textureWidth, textureHeight);
+        drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, textureWidth, textureHeight);
     }
 
     @Override

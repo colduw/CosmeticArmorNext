@@ -128,7 +128,5 @@ public class ForgeCosmeticArmorReworked {
         ModObjects.network.registerPacket(2, PacketSetSkinArmor.class);
         ModObjects.network.registerPacket(3, PacketOpenCosArmorInventory.class);
         ModObjects.network.registerPacket(4, PacketOpenNormalInventory.class);
-        ModObjects.network.registerPacket(5, PacketSyncHiddenFlags.class);
-        ModObjects.network.registerPacket(6, PacketSetHiddenFlags.class);
     }
 }

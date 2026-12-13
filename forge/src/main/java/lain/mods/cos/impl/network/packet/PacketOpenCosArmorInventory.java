@@ -7,9 +7,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class PacketOpenCosArmorInventory implements NetworkPacket {
-    public PacketOpenCosArmorInventory() {
-    }
-
     @Override
     public void handlePacketClient(MessageContext context) {
     }

@@ -5,9 +5,6 @@ import lain.mods.cos.impl.network.NetworkManager.NetworkPacket;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class PacketOpenNormalInventory implements NetworkPacket {
-    public PacketOpenNormalInventory() {
-    }
-
     @Override
     public void handlePacketClient(MessageContext context) {
     }

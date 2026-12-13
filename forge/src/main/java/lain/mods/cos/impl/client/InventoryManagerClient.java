@@ -7,11 +7,8 @@ import lain.mods.cos.impl.InventoryManager;
 import lain.mods.cos.impl.client.gui.GuiCosArmorInventory;
 import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.network.PacketBuffer;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
@@ -28,14 +25,15 @@ public class InventoryManagerClient extends InventoryManager {
 
     @Nullable
     @Override
-    public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
+    public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
         return new GuiCosArmorInventory(new ContainerCosArmor(player.inventory, getCosArmorInventoryClient(player.getUniqueID()), player));
     }
 
     @Override
     public InventoryCosArmor getCosArmorInventoryClient(UUID uuid) {
-        if (uuid == null)
+        if (uuid == null) {
             return Dummy;
+        }
         return ClientCache.getUnchecked(uuid);
     }
 

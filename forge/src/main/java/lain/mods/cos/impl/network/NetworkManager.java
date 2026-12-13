@@ -13,8 +13,9 @@ public class NetworkManager {
     protected final SimpleNetworkWrapper channel;
 
     public NetworkManager(String name) {
-        if (name == null)
+        if (name == null) {
             throw new IllegalArgumentException();
+        }
 
         channel = NetworkRegistry.INSTANCE.newSimpleChannel(name);
     }
@@ -32,7 +33,7 @@ public class NetworkManager {
     };
 
     public <T extends NetworkPacket> void registerPacket(int discriminator, Class<T> tClass) {
-        if ((discriminator < 0 || discriminator > 255) || tClass == null) {
+        if (discriminator < 0 || discriminator > 255 || tClass == null) {
             throw new IllegalArgumentException("Invalid discriminator, or tClass is invalid");
         }
 
@@ -41,32 +42,37 @@ public class NetworkManager {
     }
 
     public <T extends NetworkPacket> void sendTo(T packet, EntityPlayerMP player) {
-        if (packet == null || player == null)
+        if (packet == null || player == null) {
             throw new IllegalArgumentException();
+        }
         channel.sendTo(packet, player);
     }
 
     public <T extends NetworkPacket> void sendToAll(T packet) {
-        if (packet == null)
+        if (packet == null) {
             throw new IllegalArgumentException();
+        }
         channel.sendToAll(packet);
     }
 
     public <T extends NetworkPacket> void sendToAllAround(T packet, NetworkRegistry.TargetPoint point) {
-        if (packet == null || point == null)
+        if (packet == null || point == null) {
             throw new IllegalArgumentException();
+        }
         channel.sendToAllAround(packet, point);
     }
 
     public <T extends NetworkPacket> void sendToDimension(T packet, int dimension) {
-        if (packet == null)
+        if (packet == null) {
             throw new IllegalArgumentException();
+        }
         channel.sendToDimension(packet, dimension);
     }
 
     public <T extends NetworkPacket> void sendToServer(T packet) {
-        if (packet == null)
+        if (packet == null) {
             throw new IllegalArgumentException();
+        }
         channel.sendToServer(packet);
     }
 
