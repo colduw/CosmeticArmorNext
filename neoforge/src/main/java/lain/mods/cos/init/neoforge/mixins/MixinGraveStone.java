@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value = GraveStoneBlock.class)
+@Mixin(GraveStoneBlock.class)
 public class MixinGraveStone {
     @Inject(method = "fillPlayerInventory", at = @At("HEAD"))
     private void CosArmor_onFillPlayerInventory(Player player, Death death, CallbackInfoReturnable<NonNullList<ItemStack>> ci) {

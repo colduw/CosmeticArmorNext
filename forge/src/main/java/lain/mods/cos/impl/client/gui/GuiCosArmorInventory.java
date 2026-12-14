@@ -109,8 +109,8 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         effects.extractRenderState(graphics, mouseX, mouseY);
-        oldMouseX = (float) mouseX;
-        oldMouseY = (float) mouseY;
+        oldMouseX = mouseX;
+        oldMouseY = mouseY;
     }
 
     @Override
@@ -147,8 +147,8 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
         }
 
         if (useMousePos) {
-            oldMouseX = (float) mouseX;
-            oldMouseY = (float) mouseY;
+            oldMouseX = mouseX;
+            oldMouseY = mouseY;
             useMousePos = false;
         }
         InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, i + 26, j + 8, i + 75, j + 78, 30, 0.0625F, oldMouseX, oldMouseY, minecraft.player);
@@ -159,9 +159,8 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
         if (buttonClicked) {
             buttonClicked = false;
             return true;
-        } else {
-            return super.mouseReleased(event);
         }
+        return super.mouseReleased(event);
     }
 
     private void smoothTransition() {
