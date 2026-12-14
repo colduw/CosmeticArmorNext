@@ -2,7 +2,6 @@ package lain.mods.cos.api.event;
 
 import lain.mods.cos.api.inventory.CAStacksBase;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.HasResult;
 import net.minecraftforge.eventbus.api.bus.CancellableEventBus;
 import net.minecraftforge.eventbus.api.event.RecordEvent;
@@ -20,7 +19,7 @@ import net.minecraftforge.eventbus.api.event.characteristic.Cancellable;
  * <br>
  * This event does not have a result. {@link HasResult}<br>
  * <br>
- * This event is fired on the {@link MinecraftForge#EVENT_BUS}.<br>
+ * This event is fired on the {@link #BUS}.<br>
  */
 public class CosArmorDeathDrops implements RecordEvent, Cancellable {
     private final Player player;

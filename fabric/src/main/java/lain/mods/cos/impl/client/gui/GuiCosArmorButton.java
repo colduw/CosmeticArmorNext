@@ -30,19 +30,19 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
                 graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
 
                 if (state) {
-                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_MASK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7, ARGB.opaque(ModConfigs.CosArmorButtonStyle_Active.get()));
+                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_MASK, getX(), getY(), 10, 0, 8, 7, 18, 7, ARGB.opaque(ModConfigs.CosArmorButtonStyle_Active.get()));
                 } else {
-                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_MASK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7, ARGB.opaque(ModConfigs.CosArmorButtonStyle_Inactive.get()));
+                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_MASK, getX(), getY(), 0, 0, 8, 7, 18, 7, ARGB.opaque(ModConfigs.CosArmorButtonStyle_Inactive.get()));
                 }
             }
 
             case GRADIENT -> {
                 if (state) {
                     graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ARGB.opaque(ModConfigs.CosArmorButtonActiveGradientStart.get()), ARGB.opaque(ModConfigs.CosArmorButtonActiveGradientEnd.get()));
-                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 10, 0, 8, 7, 18, 7);
                 } else {
                     graphics.fillGradient(getX() + 1, getY() + 1, getX() + 7, getY() + 6, ARGB.opaque(ModConfigs.CosArmorButtonInactiveGradientStart.get()), ARGB.opaque(ModConfigs.CosArmorButtonInactiveGradientEnd.get()));
-                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), state ? 10 : 0, 0, 8, 7, 18, 7);
+                    graphics.blit(GuiPipeline.TEXTURED, GuiCosArmorInventory.COSARMOR_BUTTON_BLANK, getX(), getY(), 0, 0, 8, 7, 18, 7);
                 }
             }
 
@@ -57,7 +57,8 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
 
     @Override
     public void onSelectedTabChanged(boolean isInventoryOpen) {
-        if (onCreativeTabChanged != null)
+        if (onCreativeTabChanged != null) {
             onCreativeTabChanged.accept(this, isInventoryOpen);
+        }
     }
 }

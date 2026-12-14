@@ -37,6 +37,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.net.URI;
+import java.util.Optional;
 
 @Mod(ModConstants.MODID)
 public class NeoForgeCosmeticArmorReworked {
@@ -55,7 +56,7 @@ public class NeoForgeCosmeticArmorReworked {
             return;
         }
 
-        var tempContainer = ModList.get().getModContainerById(ModConstants.MODID);
+        Optional<? extends ModContainer> tempContainer = ModList.get().getModContainerById(ModConstants.MODID);
         if (tempContainer.isEmpty()) {
             return;
         }
@@ -105,7 +106,7 @@ public class NeoForgeCosmeticArmorReworked {
             NeoForge.EVENT_BUS.addListener(this::checkClientUpdate);
             bus.addListener(this::setupKeyMappings);
             GuiHandler.MENU_SCREEN.register(bus);
-            GuiHandler.MENU_SCREEN.registerScreen(NeoForgeCosmeticArmorReworked.typeContainerCosArmor, GuiCosArmorInventory::new);
+            GuiHandler.MENU_SCREEN.registerScreen(typeContainerCosArmor, GuiCosArmorInventory::new);
             container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         }
         bus.addListener(this::setupPayloadHandlers);

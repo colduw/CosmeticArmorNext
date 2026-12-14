@@ -145,7 +145,7 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
 
     @Override
     protected @Nullable SlotWidget getHoveredSlot() {
-        for (GuiEventListener slotWidget : this.children()) {
+        for (GuiEventListener slotWidget : children()) {
             if (slotWidget instanceof GuiCosArmorToggleButton toggleButton) {
                 if (toggleButton.isHighlighted()) {
                     return null;
@@ -161,8 +161,7 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
         if (buttonClicked) {
             buttonClicked = false;
             return true;
-        } else {
-            return super.mouseReleased(event);
         }
+        return super.mouseReleased(event);
     }
 }

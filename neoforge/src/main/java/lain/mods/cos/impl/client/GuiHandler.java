@@ -1,7 +1,6 @@
 package lain.mods.cos.impl.client;
 
 import lain.mods.cos.impl.ModConfigs;
-import lain.mods.cos.impl.ModObjects;
 import lain.mods.cos.impl.client.gui.*;
 import lain.mods.cos.impl.network.payload.PayloadOpenCosArmorInventory;
 import lain.mods.cos.impl.network.payload.PayloadOpenNormalInventory;

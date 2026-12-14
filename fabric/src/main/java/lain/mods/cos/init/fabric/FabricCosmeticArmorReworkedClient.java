@@ -33,47 +33,38 @@ public class FabricCosmeticArmorReworkedClient implements ClientModInitializer {
 
         if (updateResult != null && client.player != null) {
             ModObjects.logger.info("Cosmetic Armor Next version {}. (from version JSON): latest: {}, recommended: {}", updateResult.currentVersion(), updateResult.latestVersion(), updateResult.recommendedVersion());
-            switch (updateResult.verStates()) {
-                case AHEAD -> client.player.sendSystemMessage(
-                        Component.translatable("cos.init.update.ahead",
+            client.player.sendSystemMessage(
+                    switch (updateResult.verStates()) {
+                        case AHEAD -> Component.translatable("cos.init.update.ahead",
                                 Component.literal(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                        )
-                );
-                case LATEST -> client.player.sendSystemMessage(
-                        Component.translatable("cos.init.update.latest",
+                        );
+                        case LATEST -> Component.translatable("cos.init.update.latest",
                                 Component.literal(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                        )
-                );
-                case RECOMMENDED -> client.player.sendSystemMessage(
-                        Component.translatable("cos.init.update.recommended",
+                        );
+                        case RECOMMENDED -> Component.translatable("cos.init.update.recommended",
                                 Component.literal(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                        )
-                );
-                case BEHIND_LATEST_AHEAD_RECOMMENDED -> client.player.sendSystemMessage(
-                        Component.translatable("cos.init.update.behindlatestaheadrecommended",
-                                Component.literal(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                Component.literal(updateResult.recommendedVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                                        .withStyle(c->c.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next"))))
-                        ).withStyle(ChatFormatting.GOLD)
-                );
-                case BEHIND -> client.player.sendSystemMessage(
-                        Component.translatable("cos.init.update.behind",
-                                Component.literal(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                Component.literal(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
-                                Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                                        .withStyle(c->c.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next"))))
-                        )
-                        .withStyle(ChatFormatting.GOLD)
-                );
-                case ERROR -> client.player.sendSystemMessage(
-                        Component.translatable("cos.init.update.error",
+                        );
+                        case BEHIND_LATEST_AHEAD_RECOMMENDED ->
+                                Component.translatable("cos.init.update.behindlatestaheadrecommended",
+                                        Component.literal(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                                        Component.literal(updateResult.recommendedVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                                        Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                                                .withStyle(c -> c.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next"))))
+                                ).withStyle(ChatFormatting.GOLD);
+                        case BEHIND -> Component.translatable("cos.init.update.behind",
+                                        Component.literal(updateResult.currentVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                                        Component.literal(updateResult.latestVersion()).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                                        Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
+                                                .withStyle(c -> c.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next"))))
+                                )
+                                .withStyle(ChatFormatting.GOLD);
+                        case ERROR -> Component.translatable("cos.init.update.error",
                                 Component.literal(updateResult.currentVersion()), // stores the ex message
                                 Component.literal("Click here to open the CurseForge page").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD)
-                                        .withStyle(c->c.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next"))))
-                        ).withStyle(ChatFormatting.RED)
-                );
-            }
+                                        .withStyle(c -> c.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-next"))))
+                        ).withStyle(ChatFormatting.RED);
+                    }
+            );
         }
     }
 

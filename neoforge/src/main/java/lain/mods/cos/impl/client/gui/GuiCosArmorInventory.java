@@ -6,7 +6,6 @@ import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.payload.PayloadSetSkinArmor;
 import lain.mods.cos.init.ModConstants;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
@@ -14,9 +13,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
 import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -148,7 +145,7 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
 
     @Override
     protected @Nullable SlotWidget getHoveredSlot() {
-        for (GuiEventListener slotWidget : this.children()) {
+        for (GuiEventListener slotWidget : children()) {
             if (slotWidget instanceof GuiCosArmorToggleButton toggleButton) {
                 if (toggleButton.isHighlighted()) {
                     return null;
@@ -164,8 +161,7 @@ public class GuiCosArmorInventory extends AbstractRecipeBookScreen<ContainerCosA
         if (buttonClicked) {
             buttonClicked = false;
             return true;
-        } else {
-            return super.mouseReleased(event);
         }
+        return super.mouseReleased(event);
     }
 }
