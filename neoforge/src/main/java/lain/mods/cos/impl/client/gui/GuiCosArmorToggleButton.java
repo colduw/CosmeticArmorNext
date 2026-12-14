@@ -1,6 +1,5 @@
 package lain.mods.cos.impl.client.gui;
 import lain.mods.cos.impl.ModConfigs;
-import lain.mods.cos.impl.client.ToggleStyles;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
