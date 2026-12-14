@@ -30,8 +30,9 @@ public class InventoryManagerClient extends InventoryManager {
 
     @Override
     public InventoryCosArmor getCosArmorInventoryClient(UUID uuid) {
-        if (uuid == null)
+        if (uuid == null) {
             return Dummy;
+        }
         return ClientCache.getUnchecked(uuid);
     }
 

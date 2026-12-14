@@ -38,17 +38,19 @@ public enum PlayerRenderHandler {
             });
         }
 
-        if (Disabled)
+        if (Disabled) {
             return;
+        }
 
         InventoryCosArmor invCosArmor = ModObjects.invMan.getCosArmorInventoryClient(player.getUUID());
         for (int i = 0; i < SLOTS.length; i++) {
-            if (invCosArmor.isSkinArmor(i))
+            if (invCosArmor.isSkinArmor(i)) {
                 PlayerInventoryHelper.getPlayerEquipmentSlotIndex(SLOTS[i]).ifPresent(index -> invPlayer.setItem(index, ItemStack.EMPTY));
-            else {
+            } else {
                 ItemStack stack = invCosArmor.getStackInSlot(i);
-                if (!stack.isEmpty())
+                if (!stack.isEmpty()) {
                     PlayerInventoryHelper.getPlayerEquipmentSlotIndex(SLOTS[i]).ifPresent(index -> invPlayer.setItem(index, stack));
+                }
             }
         }
     }
@@ -66,8 +68,7 @@ public enum PlayerRenderHandler {
     }
 
     private void restoreItems(Deque<Runnable> queue) {
-        Runnable runnable;
-        while ((runnable = queue.poll()) != null) {
+        for (Runnable runnable = queue.poll(); runnable != null; runnable = queue.poll()) {
             try {
                 runnable.run();
             } catch (Throwable e) {
