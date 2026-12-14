@@ -59,7 +59,8 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
 
     @Override
     public void onSelectedTabChanged(boolean isInventoryOpen) {
-        if (onCreativeTabChanged != null)
+        if (onCreativeTabChanged != null) {
             onCreativeTabChanged.accept(this, isInventoryOpen);
+        }
     }
 }

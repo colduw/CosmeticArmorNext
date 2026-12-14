@@ -75,8 +75,8 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
 
         renderTooltip(graphics, mouseX, mouseY);
         recipeBook.renderTooltip(graphics, leftPos, topPos, mouseX, mouseY);
-        oldMouseX = (float) mouseX;
-        oldMouseY = (float) mouseY;
+        oldMouseX = mouseX;
+        oldMouseY = mouseY;
     }
 
     @Override
@@ -101,8 +101,8 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
         }
 
         if (useMousePos) {
-            oldMouseX = (float) mouseX;
-            oldMouseY = (float) mouseY;
+            oldMouseX = mouseX;
+            oldMouseY = mouseY;
             useMousePos = false;
         }
         InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, i + 26, j + 8, i + 75, j + 78, 30, 0.0625F, oldMouseX, oldMouseY, minecraft.player);
@@ -116,11 +116,10 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (recipeBook.mouseClicked(mouseX, mouseY, button)) {
-            this.setFocused(this.recipeBook);
+            setFocused(recipeBook);
             return true;
-        } else {
-            return (!this.widthTooNarrow || !this.recipeBook.isVisible()) && super.mouseClicked(mouseX, mouseY, button);
         }
+        return (!widthTooNarrow || !recipeBook.isVisible()) && super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -189,8 +188,8 @@ public class GuiCosArmorInventory extends EffectRenderingInventoryScreen<Contain
 
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
-        boolean bl = mouseX < (double)guiLeft || mouseY < (double)guiTop || mouseX >= (double)(guiLeft + this.imageWidth) || mouseY >= (double)(guiTop + this.imageHeight);
-        return recipeBook.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight, mouseButton) && bl;
+        boolean bl = mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + imageWidth || mouseY >= guiTop + imageHeight;
+        return recipeBook.hasClickedOutside(mouseX, mouseY, leftPos, topPos, imageWidth, imageHeight, mouseButton) && bl;
     }
 
     @Override
