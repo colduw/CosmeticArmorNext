@@ -39,7 +39,7 @@ public record PayloadSyncCosArmor(UUID uuid, int slot, boolean isSkinArmor,
         buffer.writeLong(payload.uuid().getMostSignificantBits());
         buffer.writeLong(payload.uuid().getLeastSignificantBits());
         buffer.writeByte(payload.slot());
-        buffer.writeBoolean(payload.isSkinArmor());
+        buffer.writeBoolean(payload.isSkinArmor);
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, payload.itemCosArmor());
     }
 
