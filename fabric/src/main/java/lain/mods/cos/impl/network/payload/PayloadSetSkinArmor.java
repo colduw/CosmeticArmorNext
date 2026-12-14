@@ -21,7 +21,7 @@ public record PayloadSetSkinArmor(int slot, boolean isSkinArmor) implements Cust
 
     private static void encode(FriendlyByteBuf buffer, PayloadSetSkinArmor payload) {
         buffer.writeByte(payload.slot());
-        buffer.writeBoolean(payload.isSkinArmor());
+        buffer.writeBoolean(payload.isSkinArmor);
     }
 
     @Override

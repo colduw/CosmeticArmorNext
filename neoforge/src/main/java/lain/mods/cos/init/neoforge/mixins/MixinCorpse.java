@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = {CorpseInventoryContainer.class, CorpseAdditionalContainer.class})
+@Mixin({CorpseInventoryContainer.class, CorpseAdditionalContainer.class})
 public class MixinCorpse {
     @Inject(method = "transferItems", at = @At("HEAD"))
     private void CosArmor_transferItems(CallbackInfo ci) {

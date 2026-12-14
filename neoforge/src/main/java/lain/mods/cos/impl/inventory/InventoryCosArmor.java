@@ -75,16 +75,17 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
 
     @Override
     public boolean isEmpty() {
-        for (int i = 0; i < getContainerSize(); i++)
+        for (int i = 0; i < getContainerSize(); i++) {
             if (!getItem(i).isEmpty()) {
                 return false;
             }
+        }
         return true;
     }
 
     @Override
-    public ItemStack getItem(int p_70301_1_) {
-        return stacks.get(p_70301_1_);
+    public ItemStack getItem(int i) {
+        return stacks.get(i);
     }
 
     @Override
@@ -107,24 +108,11 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
             int slot = i;
             listeners.stream().filter(ContentsChangeListener.class::isInstance).map(ContentsChangeListener.class::cast).forEach(l -> l.accept(this, slot));
         }
-        for (String modid : hidden.keySet()) {
-            for (String identifier : hidden.get(modid)) {
-                listeners.stream().filter(HiddenFlagsChangeListener.class::isInstance).map(HiddenFlagsChangeListener.class::cast).forEach(l -> l.accept(this, modid, identifier));
-            }
-        }
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
         return removeItem(slot, Integer.MAX_VALUE);
-    }
-
-    @Override
-    public boolean setHidden(String modid, String identifier, boolean set) {
-        boolean changed = super.setHidden(modid, identifier, set);
-        if (changed)
-            listeners.stream().filter(HiddenFlagsChangeListener.class::isInstance).map(HiddenFlagsChangeListener.class::cast).forEach(l -> l.accept(this, modid, identifier));
-        return changed;
     }
 
     @Override
@@ -142,29 +130,14 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
     }
 
     public void setUpdateListener(ContentsChangeListener listener) {
-        if (listener == null || listeners.contains(listener))
+        if (listener == null || listeners.contains(listener)) {
             return;
-        listeners.add(listener);
-    }
-
-    public void setUpdateListener(HiddenFlagsChangeListener listener) {
-        if (listener == null || listeners.contains(listener))
-            return;
+        }
         listeners.add(listener);
     }
 
     @FunctionalInterface
     public interface ContentsChangeListener {
-
         void accept(InventoryCosArmor inv, int slot);
-
     }
-
-    @FunctionalInterface
-    public interface HiddenFlagsChangeListener {
-
-        void accept(InventoryCosArmor inv, String modid, String identifier);
-
-    }
-
 }
