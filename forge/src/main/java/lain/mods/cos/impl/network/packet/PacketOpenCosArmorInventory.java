@@ -6,10 +6,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 
 public class PacketOpenCosArmorInventory implements NetworkPacket {
-
-    public PacketOpenCosArmorInventory() {
-    }
-
     @Override
     public void handlePacketClient(CustomPayloadEvent.Context context) {
     }
@@ -26,5 +22,4 @@ public class PacketOpenCosArmorInventory implements NetworkPacket {
     @Override
     public void writeToBuffer(RegistryFriendlyByteBuf buffer) {
     }
-
 }

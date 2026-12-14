@@ -8,13 +8,11 @@ import lain.mods.cos.api.event.CosArmorDeathDrops;
 import lain.mods.cos.impl.inventory.ContainerCosArmor;
 import lain.mods.cos.impl.inventory.InventoryCosArmor;
 import lain.mods.cos.impl.network.payload.PayloadSyncCosArmor;
-import lain.mods.cos.impl.network.payload.PayloadSyncHiddenFlags;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -42,6 +40,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.Collection;
@@ -69,11 +68,6 @@ public class InventoryManager {
         }
 
         @Override
-        public boolean isHidden(String modid, String identifier) {
-            return false;
-        }
-
-        @Override
         public boolean isSkinArmor(int slot) {
             return false;
         }
@@ -87,11 +81,6 @@ public class InventoryManager {
         }
 
         @Override
-        public boolean setHidden(String modid, String identifier, boolean set) {
-            return false;
-        }
-
-        @Override
         public void setSkinArmor(int slot, boolean enabled) {
         }
 
@@ -102,14 +91,10 @@ public class InventoryManager {
         @Override
         public void setUpdateListener(ContentsChangeListener listener) {
         }
-
-        @Override
-        public void setUpdateListener(HiddenFlagsChangeListener listener) {
-        }
     };
 
     protected static final Random RANDOM = new Random();
-    protected MinecraftServer server;
+    protected @Nullable MinecraftServer server;
 
     protected final LoadingCache<UUID, InventoryCosArmor> CommonCache = CacheBuilder.newBuilder().build(new CacheLoader<>() {
 
@@ -117,19 +102,11 @@ public class InventoryManager {
         public InventoryCosArmor load(UUID key) {
             InventoryCosArmor inventory = new InventoryCosArmor();
             inventory.setUpdateListener((inv, slot) -> onInventoryChanged(key, inv, slot));
-            inventory.setUpdateListener((inv, modid, identifier) -> onHiddenFlagsChanged(key, inv, modid, identifier));
             loadInventory(key, inventory);
             return inventory;
         }
 
     });
-
-    public static boolean checkIdentifier(String modid, String identifier) {
-        if (modid == null || modid.isEmpty() || identifier == null || identifier.isEmpty() || !FabricLoader.getInstance().isModLoaded(modid))
-            return false;
-
-        return false;
-    }
 
     public ContainerCosArmor createContainerClient(int windowId, Inventory invPlayer) {
         throw new UnsupportedOperationException();
@@ -137,8 +114,9 @@ public class InventoryManager {
 
     @NotNull
     public InventoryCosArmor getCosArmorInventory(UUID uuid) {
-        if (uuid == null)
+        if (uuid == null) {
             return Dummy;
+        }
         return CommonCache.getUnchecked(uuid);
     }
 
@@ -160,15 +138,16 @@ public class InventoryManager {
                 }
                 for (int i = 0; i < inv.getSlots(); i++) {
                     ItemStack stack = inv.getStackInSlot(i).copy();
-                    if (stack.isEmpty())
+                    if (stack.isEmpty()) {
                         continue;
+                    }
 
                     float fX = RANDOM.nextFloat() * 0.75F + 0.125F;
                     float fY = RANDOM.nextFloat() * 0.75F;
                     float fZ = RANDOM.nextFloat() * 0.75F + 0.125F;
                     while (!stack.isEmpty()) {
-                        ItemEntity entity = new ItemEntity(event.level(), event.getX() + (double) fX, event.getY() + (double) fY, event.getZ() + (double) fZ, stack.split(RANDOM.nextInt(21) + 10));
-                        entity.setDeltaMovement(RANDOM.nextGaussian() * (double) 0.05F, RANDOM.nextGaussian() * (double) 0.05F + (double) 0.2F, RANDOM.nextGaussian() * (double) 0.05F);
+                        ItemEntity entity = new ItemEntity(event.level(), event.getX() + fX, event.getY() + fY, event.getZ() + fZ, stack.split(RANDOM.nextInt(21) + 10));
+                        entity.setDeltaMovement(RANDOM.nextGaussian() * 0.05F, RANDOM.nextGaussian() * 0.05F + 0.2F, RANDOM.nextGaussian() * 0.05F);
                         event.level().addFreshEntity(entity);
                     }
 
@@ -184,13 +163,14 @@ public class InventoryManager {
 
         if (event instanceof ServerPlayer player) {
             for (ServerPlayer other : server.getPlayerList().getPlayers()) {
-                if (other == player)
+                if (other == player) {
                     continue;
+                }
                 UUID uuid = other.getUUID();
                 InventoryCosArmor inv = getCosArmorInventory(uuid);
-                for (int i = 0; i < inv.getSlots(); i++)
+                for (int i = 0; i < inv.getSlots(); i++) {
                     ServerPlayNetworking.send(player, new PayloadSyncCosArmor(uuid, inv, i));
-                inv.forEachHidden((modid, identifier) -> ServerPlayNetworking.send(player, new PayloadSyncHiddenFlags(uuid, inv, modid, identifier)));
+                }
             }
         }
     }
@@ -209,10 +189,11 @@ public class InventoryManager {
             int count = 0;
             ServerPlayer player = s.getSource().getPlayerOrException();
             InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
-            for (int i = 0; i < inv.getSlots(); i++)
+            for (int i = 0; i < inv.getSlots(); i++) {
                 count += inv.extractItem(i, Integer.MAX_VALUE, false).getCount();
+            }
 
-            final int result = count;
+            int result = count;
             s.getSource().sendSuccess(() -> Component.translatable("cos.command.clearcosarmor.success.single", result, player.getDisplayName()), true);
             return result;
         }).then(Commands.argument("targets", EntityArgument.players()).executes(s -> {
@@ -220,15 +201,17 @@ public class InventoryManager {
             Collection<ServerPlayer> players = EntityArgument.getPlayers(s, "targets");
             for (ServerPlayer player : players) {
                 InventoryCosArmor inv = getCosArmorInventory(player.getUUID());
-                for (int i = 0; i < inv.getSlots(); i++)
+                for (int i = 0; i < inv.getSlots(); i++) {
                     count += inv.extractItem(i, Integer.MAX_VALUE, false).getCount();
+                }
             }
 
-            final int result = count;
-            if (players.size() == 1)
+            int result = count;
+            if (players.size() == 1) {
                 s.getSource().sendSuccess(() -> Component.translatable("cos.command.clearcosarmor.success.single", result, players.iterator().next().getDisplayName()), true);
-            else
+            } else {
                 s.getSource().sendSuccess(() -> Component.translatable("cos.command.clearcosarmor.success.multiple", result, players.size()), true);
+            }
             return result;
         })));
 
@@ -260,8 +243,8 @@ public class InventoryManager {
         }
 
         try {
-            File file;
-            if ((file = getDataFile(uuid)).exists()) {
+            File file = getDataFile(uuid);
+            if (file.exists()) {
                 CompoundTag fileData = NbtIo.read(file.toPath());
 
                 ValueInput cosData = TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), fileData);
@@ -271,10 +254,6 @@ public class InventoryManager {
         } catch (Throwable t) {
             ModObjects.logger.fatal("Failed to load CosmeticArmor data", t);
         }
-    }
-
-    protected void onHiddenFlagsChanged(UUID uuid, InventoryCosArmor inventory, String modid, String identifier) {
-        server.getPlayerList().getPlayers().forEach(player -> ServerPlayNetworking.send(player, new PayloadSyncHiddenFlags(uuid, inventory, modid, identifier)));
     }
 
     protected void onInventoryChanged(UUID uuid, InventoryCosArmor inventory, int slot) {
