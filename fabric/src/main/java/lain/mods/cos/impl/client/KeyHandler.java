@@ -14,10 +14,12 @@ public enum KeyHandler {
     INSTANCE;
     public final KeyMapping keyOpenCosArmorInventory = new KeyMapping("cos.key.opencosarmorinventory", InputConstants.UNKNOWN.getValue(), "cos.key.category");
     private void handleClientTick(Minecraft mc) {
-        if (!mc.isWindowActive())
+        if (!mc.isWindowActive()) {
             return;
-        if (keyOpenCosArmorInventory.consumeClick() && !(mc.screen instanceof GuiCosArmorInventory))
+        }
+        if (keyOpenCosArmorInventory.consumeClick() && !(mc.screen instanceof GuiCosArmorInventory)) {
             ClientPlayNetworking.send(new PayloadOpenCosArmorInventory());
+        }
     }
 
     public void registerEvents() {

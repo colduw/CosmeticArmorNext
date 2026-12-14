@@ -12,8 +12,9 @@ public class PlayerInventoryHelper {
     private static final EnumMap<EquipmentSlot, OptionalInt> known = new EnumMap<>(EquipmentSlot.class);
 
     static {
-        for (EquipmentSlot s : EquipmentSlot.values())
+        for (EquipmentSlot s : EquipmentSlot.values()) {
             getPlayerEquipmentSlotIndex(s);
+        }
     }
 
     public static Inventory getPlayerInventory(Player player) {
@@ -23,8 +24,9 @@ public class PlayerInventoryHelper {
     public static OptionalInt getPlayerEquipmentSlotIndex(EquipmentSlot equipmentSlot) {
         return known.computeIfAbsent(equipmentSlot, s -> {
             for (int i : Inventory.EQUIPMENT_SLOT_MAPPING.keySet()) {
-                if (Inventory.EQUIPMENT_SLOT_MAPPING.get(i) == s)
+                if (Inventory.EQUIPMENT_SLOT_MAPPING.get(i) == s) {
                     return OptionalInt.of(i);
+                }
             }
             return OptionalInt.empty();
         });
