@@ -7,10 +7,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueOutput.ValueOutputList;
 
-import java.util.*;
-import java.util.function.BiConsumer;
-import java.util.stream.Collectors;
-
 /**
  * This is the actual inventory associated with the player. <br>
  * Changes made to server side CAStacks will be sync to the clients. <br>
@@ -18,18 +14,15 @@ import java.util.stream.Collectors;
  * <br>
  * CosmeticArmorReworked uses 4 slots. <br>
  * Slot 0-3 are {@link net.minecraft.world.entity.EquipmentSlot#FEET FEET}, {@link net.minecraft.world.entity.EquipmentSlot#LEGS LEGS}, {@link net.minecraft.world.entity.EquipmentSlot#CHEST CHEST}, {@link net.minecraft.world.entity.EquipmentSlot#HEAD HEAD}. <br>
- * <br>
- * For toggling visibilities of other mods, use these methods: <br>
- * {@link #setHidden(String, String, boolean) setHidden}, {@link #isHidden(String, String) isHidden}, {@link #forEachHidden(BiConsumer) forEachHidden}.
  */
 public class CAStacksBase {
-    protected final Map<String, Set<String>> hidden = new HashMap<>();
     protected boolean[] isSkinArmor;
     protected NonNullList<ItemStack> stacks;
 
     protected void validateSlotIndex(int slot) {
-        if (slot < 0 || slot >= stacks.size())
+        if (slot < 0 || slot >= stacks.size()) {
             throw new RuntimeException("Slot " + slot + " not in valid range - [0," + stacks.size() + ")");
+        }
     }
 
     protected void onLoad() {}
@@ -38,7 +31,7 @@ public class CAStacksBase {
 
     public ItemStack getStackInSlot(int slot) {
         validateSlotIndex(slot);
-        return this.stacks.get(slot);
+        return stacks.get(slot);
     }
 
     public int getSlots() {
@@ -47,39 +40,41 @@ public class CAStacksBase {
 
     public void setStackInSlot(int slot, ItemStack stack) {
         validateSlotIndex(slot);
-        this.stacks.set(slot, stack);
+        stacks.set(slot, stack);
         onContentsChanged(slot);
     }
 
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        if (amount == 0)
+        if (amount == 0) {
             return ItemStack.EMPTY;
+        }
 
         validateSlotIndex(slot);
 
-        ItemStack existing = this.stacks.get(slot);
+        ItemStack existing = stacks.get(slot);
 
-        if (existing.isEmpty())
+        if (existing.isEmpty()) {
             return ItemStack.EMPTY;
+        }
 
         int toExtract = Math.min(amount, existing.getMaxStackSize());
 
         if (existing.getCount() <= toExtract) {
-            if (!simulate) {
-                this.stacks.set(slot, ItemStack.EMPTY);
-                onContentsChanged(slot);
-                return existing;
-            } else {
+            if (simulate) {
                 return existing.copy();
             }
-        } else {
-            if (!simulate) {
-                this.stacks.set(slot, existing.copyWithCount(existing.getCount() - toExtract));
-                onContentsChanged(slot);
-            }
 
-            return existing.copyWithCount(toExtract);
+            stacks.set(slot, ItemStack.EMPTY);
+            onContentsChanged(slot);
+            return existing;
         }
+
+        if (!simulate) {
+            stacks.set(slot, existing.copyWithCount(existing.getCount() - toExtract));
+            onContentsChanged(slot);
+        }
+
+        return existing.copyWithCount(toExtract);
     }
 
     public boolean isItemValid(int slot, ItemStack stack) {
@@ -95,33 +90,37 @@ public class CAStacksBase {
     }
 
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        if (stack.isEmpty())
+        if (stack.isEmpty()) {
             return ItemStack.EMPTY;
+        }
 
-        if (!isItemValid(slot, stack))
+        if (!isItemValid(slot, stack)) {
             return stack;
+        }
 
         validateSlotIndex(slot);
 
-        ItemStack existing = this.stacks.get(slot);
+        ItemStack existing = stacks.get(slot);
 
         int limit = getStackLimit(slot, stack);
 
         if (!existing.isEmpty()) {
-            if (!ItemStack.isSameItemSameComponents(stack, existing))
+            if (!ItemStack.isSameItemSameComponents(stack, existing)) {
                 return stack;
+            }
 
             limit -= existing.getCount();
         }
 
-        if (limit <= 0)
+        if (limit <= 0) {
             return stack;
+        }
 
         boolean reachedLimit = stack.getCount() > limit;
 
         if (!simulate) {
             if (existing.isEmpty()) {
-                this.stacks.set(slot, reachedLimit ? stack.copyWithCount(limit) : stack);
+                stacks.set(slot, reachedLimit ? stack.copyWithCount(limit) : stack);
             } else {
                 existing.grow(reachedLimit ? limit : stack.getCount());
             }
@@ -141,7 +140,7 @@ public class CAStacksBase {
     }
 
     public void deserialize(ValueInput nbt) {
-        setSize(nbt.getInt("Size").orElse(stacks.size()));
+        setSize(nbt.getInt("Size").orElseGet(() -> stacks.size()));
 
         nbt.childrenList("Items").ifPresent(tagList -> {
             for (ValueInput itemTags : tagList) {
@@ -155,37 +154,7 @@ public class CAStacksBase {
             }
         });
 
-        hidden.clear();
-
-        nbt.getString("Hidden").ifPresent(h -> Arrays.stream(h.split("\0")).forEach(str -> {
-            int i = str.indexOf(":");
-            if (i != -1)
-                hidden.computeIfAbsent(str.substring(0, i), key -> new HashSet<>()).add(str.substring(i + 1));
-        }));
-
         onLoad();
-    }
-
-    /**
-     * Iterates through all set hidden other mods' things.
-     *
-     * @param consumer the consumer that will be accepting pairs of modid and identifier
-     */
-    public void forEachHidden(BiConsumer<String, String> consumer) {
-        for (String modid : hidden.keySet())
-            for (String identifier : hidden.get(modid))
-                consumer.accept(modid, identifier);
-    }
-
-    /**
-     * Checks to see if something should be hidden when rendering.
-     *
-     * @param modid      the modid of the related mod (example: curios)
-     * @param identifier the identifier of the related slot (format: slotId#slotIndex) (example: ring#0)
-     * @return true if the item in the related slot should be hidden when rendering
-     */
-    public boolean isHidden(String modid, String identifier) {
-        return hidden.getOrDefault(modid, Collections.emptySet()).contains(identifier);
     }
 
     public boolean isSkinArmor(int slot) {
@@ -212,24 +181,6 @@ public class CAStacksBase {
         }
 
         provider.putInt("Size", stacks.size());
-
-        // writeUTF limit = a 16-bit unsigned integer = 65535 - Should be enough
-        provider.putString("Hidden", hidden.entrySet().stream().map(entry -> entry.getValue().stream().map(value -> entry.getKey() + ":" + value).collect(Collectors.joining("\0"))).collect(Collectors.joining("\0")));
-    }
-
-    /**
-     * Sets or removes something from hidden when rendering.
-     *
-     * @param modid      the modid of the related mod (example: curios)
-     * @param identifier the identifer of the related slot (format: slotId#slotIndex) (example: ring#0)
-     * @param set        true for set, false for remove
-     * @return if something changed due to this invocation
-     */
-    public boolean setHidden(String modid, String identifier, boolean set) {
-        if (set)
-            return hidden.computeIfAbsent(modid, key -> new HashSet<>()).add(identifier);
-        else
-            return hidden.getOrDefault(modid, Collections.emptySet()).remove(identifier);
     }
 
     public void setSize(int size) {
@@ -239,8 +190,9 @@ public class CAStacksBase {
 
     public void setSkinArmor(int slot, boolean enabled) {
         validateSlotIndex(slot);
-        if (isSkinArmor[slot] == enabled)
+        if (isSkinArmor[slot] == enabled) {
             return;
+        }
         isSkinArmor[slot] = enabled;
         onContentsChanged(slot);
     }

@@ -17,10 +17,13 @@ public enum KeyHandler {
     public final KeyMapping.Category keyOpenCosArmorCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ModConstants.MODID, "cos.key.category"));
     public final KeyMapping keyOpenCosArmorInventory = new KeyMapping("cos.key.opencosarmorinventory", InputConstants.UNKNOWN.getValue(), keyOpenCosArmorCategory);
     private void handleClientTick(Minecraft mc) {
-        if (!mc.isWindowActive())
+        if (!mc.isWindowActive()) {
             return;
-        if (keyOpenCosArmorInventory.consumeClick() && !(mc.gui.screen() instanceof GuiCosArmorInventory))
+        }
+
+        if (keyOpenCosArmorInventory.consumeClick() && !(mc.gui.screen() instanceof GuiCosArmorInventory)) {
             ClientPlayNetworking.send(new PayloadOpenCosArmorInventory());
+        }
     }
 
     public void registerEvents() {

@@ -20,12 +20,13 @@ public class PacketSyncCosArmor implements NetworkPacket {
     }
 
     public PacketSyncCosArmor(UUID uuid, InventoryCosArmor inventory, int slot) {
-        if (uuid == null)
+        if (uuid == null) {
             throw new IllegalArgumentException();
+        }
         this.uuid = uuid;
         this.slot = slot;
-        this.isSkinArmor = inventory.isSkinArmor(slot);
-        this.itemCosArmor = inventory.getStackInSlot(slot);
+        isSkinArmor = inventory.isSkinArmor(slot);
+        itemCosArmor = inventory.getStackInSlot(slot);
     }
 
     @Override

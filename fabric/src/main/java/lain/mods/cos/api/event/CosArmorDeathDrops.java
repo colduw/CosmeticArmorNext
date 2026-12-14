@@ -10,8 +10,9 @@ import net.minecraft.world.entity.player.Player;
  * <br>
  * This event is fired on the {@link #EVENT_BUS}.<br>
  */
+@FunctionalInterface
 public interface CosArmorDeathDrops {
-    Event<CosArmorDeathDrops> EVENT_BUS = EventFactory.createArrayBacked(CosArmorDeathDrops.class, (listeners) -> ((player, stacks) -> {
+    Event<CosArmorDeathDrops> EVENT_BUS = EventFactory.createArrayBacked(CosArmorDeathDrops.class, listeners -> (player, stacks) -> {
         for (CosArmorDeathDrops callback : listeners) {
             if (callback.post(player, stacks)) {
                 return true;
@@ -19,7 +20,7 @@ public interface CosArmorDeathDrops {
         }
 
         return false;
-    }));
+    });
 
     boolean post(Player player, CAStacksBase stacks);
 }

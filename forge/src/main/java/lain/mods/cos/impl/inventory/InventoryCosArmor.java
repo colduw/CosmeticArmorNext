@@ -4,7 +4,6 @@ import lain.mods.cos.api.inventory.CAStacksBase;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -26,8 +25,9 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
 
     @Override
     public void clearContent() {
-        for (int i = 0; i < getSlots(); i++)
+        for (int i = 0; i < getSlots(); i++) {
             setStackInSlot(i, ItemStack.EMPTY);
+        }
     }
 
     @Override
@@ -62,15 +62,17 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
 
     @Override
     public boolean isEmpty() {
-        for (int i = 0; i < getSlots(); i++)
-            if (!getStackInSlot(i).isEmpty())
+        for (int i = 0; i < getSlots(); i++) {
+            if (!getStackInSlot(i).isEmpty()) {
                 return false;
+            }
+        }
         return true;
     }
 
     @Override
-    public ItemStack getItem(int p_70301_1_) {
-        return getStackInSlot(p_70301_1_);
+    public ItemStack getItem(int i) {
+        return getStackInSlot(i);
     }
 
     @Override
@@ -93,24 +95,11 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
             int slot = i;
             listeners.stream().filter(ContentsChangeListener.class::isInstance).map(ContentsChangeListener.class::cast).forEach(l -> l.accept(this, slot));
         }
-        for (String modid : hidden.keySet()) {
-            for (String identifier : hidden.get(modid)) {
-                listeners.stream().filter(HiddenFlagsChangeListener.class::isInstance).map(HiddenFlagsChangeListener.class::cast).forEach(l -> l.accept(this, modid, identifier));
-            }
-        }
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
         return extractItem(slot, Integer.MAX_VALUE, false);
-    }
-
-    @Override
-    public boolean setHidden(String modid, String identifier, boolean set) {
-        boolean changed = super.setHidden(modid, identifier, set);
-        if (changed)
-            listeners.stream().filter(HiddenFlagsChangeListener.class::isInstance).map(HiddenFlagsChangeListener.class::cast).forEach(l -> l.accept(this, modid, identifier));
-        return changed;
     }
 
     @Override
@@ -120,35 +109,21 @@ public class InventoryCosArmor extends CAStacksBase implements Container, MenuPr
 
     @Override
     public void setSize(int size) {
-        if (size < MINSIZE)
+        if (size < MINSIZE) {
             size = MINSIZE;
+        }
         super.setSize(size);
     }
 
     public void setUpdateListener(ContentsChangeListener listener) {
-        if (listener == null || listeners.contains(listener))
+        if (listener == null || listeners.contains(listener)) {
             return;
-        listeners.add(listener);
-    }
-
-    public void setUpdateListener(HiddenFlagsChangeListener listener) {
-        if (listener == null || listeners.contains(listener))
-            return;
+        }
         listeners.add(listener);
     }
 
     @FunctionalInterface
     public interface ContentsChangeListener {
-
         void accept(InventoryCosArmor inv, int slot);
-
     }
-
-    @FunctionalInterface
-    public interface HiddenFlagsChangeListener {
-
-        void accept(InventoryCosArmor inv, String modid, String identifier);
-
-    }
-
 }
