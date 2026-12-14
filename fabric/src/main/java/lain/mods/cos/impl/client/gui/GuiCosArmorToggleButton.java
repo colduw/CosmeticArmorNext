@@ -3,7 +3,6 @@ import lain.mods.cos.impl.ModConfigs;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FastColor;
 
 public class GuiCosArmorToggleButton extends Button implements IShiftingWidget {
 

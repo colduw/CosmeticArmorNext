@@ -18,8 +18,8 @@ public record PayloadSetSkinArmor(int slot, boolean isSkinArmor) implements Fabr
 
     @Override
     public void write(FriendlyByteBuf buf) {
-        buf.writeByte(this.slot());
-        buf.writeBoolean(this.isSkinArmor());
+        buf.writeByte(slot());
+        buf.writeBoolean(isSkinArmor);
     }
 
     @Override

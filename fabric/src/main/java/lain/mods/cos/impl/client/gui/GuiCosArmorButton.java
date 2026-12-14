@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FastColor;
 
 import java.util.function.BiConsumer;
 
@@ -59,7 +58,8 @@ public class GuiCosArmorButton extends Button implements IShiftingWidget, ICreat
 
     @Override
     public void onSelectedTabChanged(boolean isInventoryOpen) {
-        if (onCreativeTabChanged != null)
+        if (onCreativeTabChanged != null) {
             onCreativeTabChanged.accept(this, isInventoryOpen);
+        }
     }
 }

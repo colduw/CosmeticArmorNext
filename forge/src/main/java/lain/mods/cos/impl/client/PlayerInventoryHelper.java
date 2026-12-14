@@ -4,13 +4,13 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.EnumMap;
 import java.util.OptionalInt;
 
 public class PlayerInventoryHelper {
     static {
-        for (EquipmentSlot s : EquipmentSlot.values())
+        for (EquipmentSlot s : EquipmentSlot.values()) {
             getPlayerEquipmentSlotIndex(s);
+        }
     }
 
     public static Inventory getPlayerInventory(Player player) {
@@ -18,9 +18,9 @@ public class PlayerInventoryHelper {
     }
 
     public static OptionalInt getPlayerEquipmentSlotIndex(EquipmentSlot equipmentSlot) {
-        return switch (equipmentSlot.getType()) {
-            case ARMOR -> OptionalInt.of(Inventory.INVENTORY_SIZE + equipmentSlot.getIndex());
-            case HAND -> OptionalInt.of(Inventory.SLOT_OFFHAND);
-        };
+        return OptionalInt.of(switch (equipmentSlot.getType()) {
+            case ARMOR -> Inventory.INVENTORY_SIZE + equipmentSlot.getIndex();
+            case HAND -> Inventory.SLOT_OFFHAND;
+        });
     }
 }
