@@ -86,24 +86,26 @@ artifacts {
     archives apiZip
 }
 
-jar.doLast {
-    if (System.getenv('SIGNJAR_KEYSTORE') != null) {
-        def keystore = File.createTempFile('keystore-', '.jks', temporaryDir).toString()
+afterEvaluate {
+    reobfJar.doLast {
+        if (System.getenv('SIGNJAR_KEYSTORE') != null) {
+            def keystore = File.createTempFile('keystore-', '.jks', temporaryDir).toString()
 
-        file(keystore).withOutputStream { output ->
-            output.write(Base64.decoder.decode(System.getenv('SIGNJAR_KEYSTORE')))
+            file(keystore).withOutputStream { output ->
+                output.write(Base64.decoder.decode(System.getenv('SIGNJAR_KEYSTORE')))
+            }
+            ant.signjar(
+                    jar: jar.archiveFile.get(),
+                    signedJar: jar.archiveFile.get(),
+                    keystore: keystore,
+                    alias: System.getenv('SIGNJAR_ALIAS'),
+                    storepass: System.getenv('SIGNJAR_STOREPASS'),
+                    keypass: System.getenv('SIGNJAR_KEYPASS'),
+                    preservelastmodified: 'true'
+            )
+
+            delete keystore
         }
-        ant.signjar(
-                jar: archiveFile.get(),
-                signedJar: archiveFile.get(),
-                keystore: keystore,
-                alias: System.getenv('SIGNJAR_ALIAS'),
-                storepass: System.getenv('SIGNJAR_STOREPASS'),
-                keypass: System.getenv('SIGNJAR_KEYPASS'),
-                preservelastmodified: 'true'
-        )
-
-        delete keystore
     }
 }
 
