@@ -12,14 +12,14 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
 
 public enum GuiHandler {
     INSTANCE;
     private int lastLeft;
     private boolean lastInventoryOpen;
-    public static final DeferredClientRegister.MenuScreen MENU_SCREEN = new DeferredClientRegister.MenuScreen(ModConstants.MODID);
+    public static final DependentDeferredRegister.MenuScreen MENU_SCREEN = DependentDeferredRegister.createMenuScreens(ModConstants.MODID);
 
     private void handleGuiDrawPre(ScreenEvent.Render.Pre event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {

@@ -12,7 +12,6 @@ import lain.mods.cos.impl.network.ModPayloads;
 import lain.mods.cos.init.ModConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -41,7 +40,7 @@ import java.util.Optional;
 
 @Mod(ModConstants.MODID)
 public class NeoForgeCosmeticArmorReworked {
-    private static final DeferredRegister<MenuType<?>> MENU = DeferredRegister.create(BuiltInRegistries.MENU, ModConstants.MODID);
+    private static final DeferredRegister<MenuType<?>> MENU = DeferredRegister.create(Registries.MENU, ModConstants.MODID);
     public static final DeferredHolder<MenuType<?>, MenuType<ContainerCosArmor>> typeContainerCosArmor = MENU.register("inventorycosarmor", () -> new MenuType<>(ModObjects.invMan::createContainerClient, FeatureFlags.VANILLA_SET));
 
     public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, ModConstants.MODID);
