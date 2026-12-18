@@ -52,6 +52,10 @@ jobs:
     env:
       ORG_GRADLE_PROJECT_mod_version: ${{ inputs.branch }}-${{ inputs.modversion }}
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+      SIGNJAR_ALIAS: ${{ secrets.SIGNJAR_ALIAS }}
+      SIGNJAR_KEYPASS: ${{ secrets.SIGNJAR_KEYPASS }}
+      SIGNJAR_KEYSTORE: ${{ secrets.SIGNJAR_KEYSTORE }}
+      SIGNJAR_STOREPASS: ${{ secrets.SIGNJAR_STOREPASS }}
     permissions:
       contents: write
 
